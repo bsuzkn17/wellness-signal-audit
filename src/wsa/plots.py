@@ -169,7 +169,7 @@ def report_rate_by_engagement(rate: pd.DataFrame, out: Path, synthetic: bool) ->
     ax.set_ylim(0, 1.15)
     ax.set_ylabel("Report rate today", fontsize=9, color=INK2)
     ax.set_xlabel("Previous day", fontsize=9, color=INK2)
-    ax.set_title("Missingness follows lapses in app use, not load (exploratory)", fontsize=11, color=INK, loc="left")
+    ax.set_title("Report rate by previous-day load record and report (exploratory)", fontsize=11, color=INK, loc="left")
     ax.tick_params(axis="x", labelsize=8)
     _style(ax)
     ax.grid(axis="x", visible=False)
