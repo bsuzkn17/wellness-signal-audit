@@ -1,9 +1,9 @@
 # Results: what does "I'm tired" measure?
 
 **Data:** SoccerMon subjective archive (`subjective.zip`, MD5 `a3e86aeca611f77c9331a535eae00bf7`), CC BY 4.0
-**Date of analysis:** 11 December 2026
+**Date of analysis:** 11 December 2026 (outputs regenerated on 14 December 2026 from commit `7eca1ec`, with identical numbers)
 **Scope:** Pre-registered analyses (S1–S4) and clearly labelled exploratory analyses carried out after the results were seen (D5)
-**Reproduction:** `make all` (or the commands in the README). Two independent runs produced identical numbers.
+**Reproduction:** `make all` (or the commands in the README). Repeated runs produced identical numbers.
 
 ---
 

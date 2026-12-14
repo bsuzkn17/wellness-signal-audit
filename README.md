@@ -50,7 +50,7 @@ Or with make: `make test`, `make all` (download, Go/No-Go, analysis), `make synt
 
 Every run appends commit, data MD5, seed and metrics to `results/<run>/run_log.jsonl`, and every output folder is scanned for player identifiers before the run reports success.
 
-Note on the committed log: `results/real/run_log.jsonl` records the commit hash `dc51695-dirty`, which refers to the project's earlier local development history and is not part of this repository (the log is append-only and was left unedited). Results can be regenerated from the code, and the archive can be checked against the MD5 in `src/wsa/config.py`.
+Note on the committed log: `results/real/run_log.jsonl` is append-only. Its first ten entries (11 December 2026) record the commit hash `dc51695-dirty` from the project's earlier local development history, which is not part of this repository, and keep their original Turkish labels. The outputs were regenerated on 14 December 2026 from commit `7eca1ec` of this repository; all numerical results were identical to the earlier run. The `-dirty` suffix appears because each run writes its output files into the working tree before it logs, not because the code differed from the commit. The archive can be checked against the MD5 in `src/wsa/config.py`.
 
 ## Prior work and what is different
 
