@@ -228,7 +228,7 @@ Everything in this section is **exploratory, not pre-registered**, and was done 
 
 ### D11 — Note for the record: the reviews in D3, and approval of S5 (14 December 2026, before S5 was run on the real data)
 
-- **Clarification of D3.** The "four separate reviewer perspectives" in D3 were four structured reviews of the project description, each from one perspective: (1) methodology, (2) sport science, (3) software engineering and AI-agent governance, and (4) ethics and communication. Each recommendation was checked against the code and the plan, and the decisions were recorded in D3 before the real data were seen. The reviews are summarised in the project description of 11 December 2026, which is not part of this repository. D3 itself is unchanged.
+- **Clarification of D3.** The "four separate reviewer perspectives" in D3 were four structured reviews of the project description, each from one perspective: (1) methodology, (2) sport science, (3) software engineering and reproducibility, and (4) ethics and communication. Each recommendation was checked against the code and the plan, and the decisions were recorded in D3 before the real data were seen. The reviews are summarised in the project description of 11 December 2026, which is not part of this repository. D3 itself is unchanged.
 - **Approval of S5.** The project owner approved D7 as written on 14 December 2026 at 23:07 (UTC+3), before S5 was run on the real data. S5 is run exactly as specified in D7 (V4 and V5, entropy tertiles, 1,000 bootstrap replicates); no part of D7 was changed after approval.
 - This note does not change any analysis decision.
 
