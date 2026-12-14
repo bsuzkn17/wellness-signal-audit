@@ -8,12 +8,12 @@ import pandas as pd
 from . import config, features, models, splits
 
 SCHEME_LABELS = {
-    "V1": "Rastgele satır (%80/%20)",
-    "V2": "V1 + tüm veriden ön işleme",
-    "V3": "Kronolojik kesme, 7 gün boşluk",
-    "V4": "İleri zincirleme (aylık), 7 gün boşluk",
-    "V5": "Oyuncu dışarıda",
-    "V6": "Takım dışarıda",
+    "V1": "Random rows (80/20)",
+    "V2": "V1 + preprocessing fitted on all rows",
+    "V3": "Chronological cut, 7-day gap",
+    "V4": "Rolling origin (monthly), 7-day gap",
+    "V5": "Leave one player out",
+    "V6": "Leave one team out",
 }
 
 
@@ -97,7 +97,7 @@ def shuffled_target_check(table: pd.DataFrame, seed: int = config.SEED) -> pd.Da
 
     (A within-player shuffle, the first design, is not a valid null: the player's level stays
     predictable from real lags and other items, so a well-regularised model legitimately beats a
-    7-day mean. See analysis_plan.md, Sapmalar D1.)
+    7-day mean. See analysis_plan.md, deviation D1.)
     """
     rng = np.random.default_rng(seed + 1)
     shuffled = table.copy()

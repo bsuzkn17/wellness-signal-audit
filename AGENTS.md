@@ -12,13 +12,13 @@ This project audits self-reported wellness data from the SoccerMon dataset and m
 
 ## Analysis discipline
 
-6. **The analysis plan is frozen.** `analysis_plan.md` was written before the data was seen. Implement it as written. Any change is appended to its "Sapmalar" (deviations) section with date and reason; never edit earlier text.
+6. **The analysis plan is frozen.** `analysis_plan.md` was written before the data were seen. Implement it as written. Any change is appended to its "Deviations" section with date and reason; never edit earlier text.
 7. **Preprocessing is learned on training rows only.** Scaling, imputation, player means and any threshold come from the training fold. Use `wsa.splits` and the pipeline helpers; do not compute statistics on the full table before splitting, except in the explicitly labelled leaky arms (V1/V2).
-8. **Baselines first.** Report persistence (last value) and player-mean baselines next to every model. A model result without its baseline is not a result.
+8. **Baselines first.** Report persistence (previous value) and player-mean baselines next to every model. A model result without its baseline is not a result.
 9. **No tuning on test folds.** Hyperparameters are chosen with inner validation inside the training fold.
 10. **Shuffled-target sanity check.** Each split scheme must pass the within-player shuffled-target test (skill near zero). If it fails, stop: there is a leak.
 11. **Do not change tests to make them pass.** Files under `tests/` that check leakage, privacy and schema may only be changed by the human owner. If a test fails, fix the code or report the failure.
-12. **Log every run.** `wsa.runlog` appends commit hash, config, data MD5 and metrics to `results/run_log.jsonl`. Do not delete or rewrite that file.
+12. **Log every run.** `wsa.runlog` appends commit hash, config, data MD5 and metrics to `results/<run>/run_log.jsonl`. Do not delete or rewrite that file.
 
 ## Reporting
 
@@ -27,5 +27,5 @@ This project audits self-reported wellness data from the SoccerMon dataset and m
 
 ## Amendments
 
-- **Rule 10 (11 Dec 2026, deviation D1 in `analysis_plan.md`):** the null test permutes the target across *all rows* and compares the ridge with the training mean; skill ≥ 0.02 means a leak. The within-player shuffle named above is not a valid null (the player's level stays legitimately predictable). The V1 positive control (player-mean feature from all rows vs. training rows only) must stay in place.
-- **Rule 11 note:** the null test in `tests/test_leakage.py` was redesigned by the agent that first wrote it, before owner review and before any real data was seen, because its logic was wrong (not to make code pass). The owner should review that test.
+- **Rule 10 (11 December 2026, deviation D1 in `analysis_plan.md`):** the null test permutes the target across *all rows* and compares the ridge with the training mean; skill ≥ 0.02 indicates a leak. The within-player shuffle named above is not a valid null (the player's level stays legitimately predictable). The V1 positive control (player-mean feature from all rows vs. training rows only) must stay in place.
+- **Rule 11 note:** the null test in `tests/test_leakage.py` was redesigned by the agent that first wrote it, before owner review and before any real data were seen, because its logic was wrong (not to make code pass). The owner should review that test.

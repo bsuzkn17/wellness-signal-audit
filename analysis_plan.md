@@ -1,218 +1,227 @@
-# Analiz Planı (ön kayıt)
+# Analysis plan (pre-registration)
 
-**Proje:** "Yorgunum" ne ölçüyor? SoccerMon wellness öz-bildirimlerinin ölçüm kalitesi ve tahmin değerlendirmesindeki sızıntı
-**Sürüm:** 1.0 (veriye bakılmadan önce yazıldı)
-**Tarih:** 11 Aralık 2026
-**Durum:** Veri henüz indirilmedi. Bu plan, gerçek veriye ait herhangi bir sonuç görülmeden önce sabitlendi. Bundan sonraki her değişiklik, aşağıdaki "Sapmalar" bölümüne tarih ve gerekçeyle eklenir; önceki metin silinmez.
+> **Note on language.** This plan was written in Turkish and frozen on 11 December 2026, before the data were downloaded. This file is an English translation, made on 14 December 2026 when the repository was converted to English (see deviation D10). The original Turkish wording is preserved in this repository's history: the final Turkish text (D1–D9) is in commit `41de819`; D1–D7 first appear in `fca78d5`, D8 in `f7f9d7c` and D9 in `41de819`. Where the translation and the original differ, the original governs.
+
+**Project:** What does "I'm tired" measure? Measurement quality of SoccerMon wellness self-reports and leakage in the evaluation of predictions
+**Version:** 1.0 (written before the data were seen)
+**Date:** 11 December 2026
+**Status:** Data not yet downloaded. This plan was frozen before any result from the real data was seen. Every later change is appended, with its date and rationale, to the "Deviations" section below; earlier text is never deleted.
 
 ---
 
-## 1. Amaç ve özgünlük
+## 1. Aim and novelty
 
-SoccerMon (Midoglu ve ark. 2024, Scientific Data) iki Norveç elit kadın futbol takımından 2020–2021 sezonlarında toplanan öz-bildirim ve GPS verisini CC BY 4.0 ile yayımlar. Bu proje yalnızca **öz-bildirim (subjective) arşivini** kullanır.
+SoccerMon (Midoglu et al. 2024, *Scientific Data*) publishes subjective and GPS data collected from two elite Norwegian women's football teams in the 2020 and 2021 seasons under CC BY 4.0. This project uses **only the subjective archive**.
 
-Bu veri setiyle yapılmış bulduğumuz önceki çalışmalar ağırlıkla **sakatlık tahmini** veya **hazırlık (readiness) tahmini** yapar:
+The previous studies with this dataset that we found mostly perform **injury prediction** or **readiness prediction**:
 
-- Veri setinin kendi makalesi: tek değişkenli LSTM ile hazırlık tahmini, %80 eğitim / %20 test, MSE ≈ 0,7. Bölmenin kronolojik olup olmadığı makalede açıkça belirtilmiyor.
-- `varunrout/player-availability-analysis` (GitHub): sakatlık başlangıcı için titiz bir sızıntı denetimi, oyuncu-içi/oyuncular-arası varyans payları (yorgunluk %28,2, hazırlık %33,5 oyuncular arası), görülmemiş oyuncu testleri.
-- `zacfrappier/SoccerMon-Injury-Prediction` (GitHub): sakatlık tahmini, eksik veri ve imputasyon denetimleri.
-- arXiv'de SoccerGuard, DeepHit tabanlı sakatlık çalışmaları ve imputasyon karşılaştırmaları.
+- The dataset paper itself: univariate LSTM readiness forecasting, 80% training / 20% test, MSE ≈ 0.7. The paper does not state clearly whether the split was chronological.
+- `varunrout/player-availability-analysis` (GitHub): a careful leakage audit for injury onset, within-player/between-player variance shares (between players: fatigue 28.2%, readiness 33.5%), unseen-player tests.
+- `zacfrappier/SoccerMon-Injury-Prediction` (GitHub): injury prediction, missing-data and imputation checks.
+- On arXiv: SoccerGuard, DeepHit-based injury studies and imputation comparisons.
 
-**Bu projenin farkı:** Wellness anketini bir *tahmin girdisi* olarak değil, bir *ölçüm aracı* olarak denetlemek. Sorulan soru "Hangi model daha iyi?" değil, "Bu sayılar neyi ve ne kadar iyi ölçüyor, ve bu ölçümü tahmin ederken değerlendirme yöntemi sonucu ne kadar değiştiriyor?" Sakatlık ve hastalık verisi **hiç kullanılmaz** (Bölüm 7).
+**What sets this project apart:** auditing the wellness questionnaire as a *measurement instrument* rather than as a *prediction input*. The question is not "Which model is better?" but "What do these numbers measure, how well, and how much does the evaluation method change the result when this measurement is predicted?" Injury and illness data are **never used** (Section 7).
 
-## 2. Veri
+## 2. Data
 
-- **Kaynak:** Zenodo kaydı 10033832, dosya `subjective.zip` (705,8 kB), MD5 `a3e86aeca611f77c9331a535eae00bf7`. Lisans: CC BY 4.0.
-- **Kullanılan dosyalar:**
-  - `wellness/{fatigue, mood, readiness, sleep_duration, sleep_quality, soreness, stress}.csv`: tarih × oyuncu geniş tablolar.
-  - `training-load/daily_load.csv`: tarih × oyuncu geniş tablo.
-  - `training-load/session.json`: oyuncu anahtarlı seans listesi (`date, duration, rpe, srpe`). Yalnızca seans sayısı ve yük için.
-- **Kullanılmayan dosyalar (bilinçli olarak):** `injury/`, `illness/`, `game-performance/`, tüm GPS (objective) arşivleri. Kod bu klasörleri okumaz; okuma girişimi testle engellenir.
-- **Beklenen biçim** (iki bağımsız açık kaynak kod deposundan çıkarıldı, ilk gün doğrulanacak): ilk sütun tarih (`gg.aa.yyyy`), diğer sütunlar `TeamA-…`/`TeamB-…` oyuncu kimlikleri, boş hücre = yanıt yok.
+- **Source:** Zenodo record 10033832, file `subjective.zip` (705.8 kB), MD5 `a3e86aeca611f77c9331a535eae00bf7`. Licence: CC BY 4.0.
+- **Files used:**
+  - `wellness/{fatigue, mood, readiness, sleep_duration, sleep_quality, soreness, stress}.csv`: wide date × player tables.
+  - `training-load/daily_load.csv`: wide date × player table.
+  - `training-load/session.json`: session lists keyed by player (`date, duration, rpe, srpe`). Used only for session counts and load.
+- **Files deliberately not used:** `injury/`, `illness/`, `game-performance/` and all GPS (objective) archives. The code does not read these folders; any attempt to read them is blocked by a test.
+- **Expected format** (inferred from two independent open-source repositories, to be verified on day 1): first column a date (`dd.mm.yyyy`), other columns player identifiers prefixed `TeamA-…`/`TeamB-…`, empty cell = no response.
 
-## 3. İlk gün Go/No-Go kapısı (`scripts/day1_gonogo.py`)
+## 3. Day-1 Go/No-Go gate (`scripts/day1_gonogo.py`)
 
-Her madde "GEÇTİ / KALDI / BELİRSİZ" olarak raporlanır. Çıktıda oyuncu kimliği bulunmaz.
+Each item is reported as PASS / FAIL / UNCLEAR. The output contains no player identifier.
 
-1. **Bütünlük:** İndirilen dosyanın MD5'i yukarıdakiyle aynı mı?
-2. **Lisans:** Arşiv içinde ayrı bir README/LICENSE varsa CC BY 4.0 ile çelişiyor mu?
-3. **Şema:** Beklenen dosyalar var mı, tarih sütunu ayrıştırılabiliyor mu, oyuncu sütunları `TeamA-`/`TeamB-` önekli mi, tüm wellness dosyalarında oyuncu kümesi ve tarih dizini aynı mı?
-4. **Değer aralıkları:** Her maddenin gözlenen değerleri belgelenen ölçekte mi (yorgunluk, ruh hali, uyku kalitesi, kas ağrısı 1–5; hazırlık 1–10; stres 1–5 veya 1–10 — makale çelişkili; uyku süresi saat)? Ondalıklı değer var mı?
-5. **Sayılar:** Oyuncu sayısı (makale: 50), wellness rapor sayısı (makale: 17.002) ile tutarlı mı?
-6. **Ölçek yönü:** Her maddede yüksek değerin "iyi" mi "kötü" mü olduğu belgelenmiş mi? Belgelenmemişse bu **BELİRSİZ** olarak işaretlenir ve madde yönü verinin kendisinden *çıkarılmaz* (çıkarım döngüsel olur). Yön gerektiren yorumlar yönü belirsiz olarak raporlanır.
+1. **Integrity:** Does the MD5 of the downloaded file match the value above?
+2. **Licence:** If the archive contains a separate README/LICENSE, does it conflict with CC BY 4.0?
+3. **Schema:** Are the expected files present, can the date column be parsed, are the player columns prefixed `TeamA-`/`TeamB-`, and do all wellness files share the same player set and date index?
+4. **Value ranges:** Are the observed values of each item on the documented scale (fatigue, mood, sleep quality, soreness 1–5; readiness 1–10; stress 1–5 or 1–10, as the paper is inconsistent; sleep duration in hours)? Are there fractional values?
+5. **Counts:** Are the number of players (paper: 50) and of wellness reports (paper: 17,002) consistent?
+6. **Scale direction:** Is it documented, for each item, whether a high value is "good" or "bad"? If not, the item is marked **UNCLEAR** and its direction is *not inferred* from the data itself (that inference would be circular). Interpretations that require direction are reported with the direction marked as unclear.
 
-**Kriter:** 1, 3 ve 5 geçerse analiz başlar. 6 belirsiz kalırsa analiz sürer ama yön içeren cümleler yazılmaz.
+**Criterion:** analysis starts if checks 1, 3 and 5 pass. If check 6 remains unclear, analysis continues but no sentence that depends on direction is written.
 
-## 4. Araştırma soruları ve analizler
+## 4. Research questions and analyses
 
-### S1. Ölçüm kalitesi: bu yanıtlar ne kadar "bilgi" taşıyor?
+### S1. Measurement quality: how much "information" do these answers carry?
 
-Her oyuncu × madde için (yalnızca betimsel, çıkarımsal test yok):
+For each player × item (descriptive only, no inferential tests):
 
-| Metrik | Tanım |
+| Metric | Definition |
 |---|---|
-| Kapsama | Oyuncunun kayıtlı olduğu dönemde (ilk–son yanıt arası) yanıt verdiği gün oranı |
-| Mod payı | Yanıtların oyuncunun en sık verdiği değere eşit olma oranı |
-| Kullanılan ölçek | Kullanılan farklı değer sayısı / ölçekteki değer sayısı |
-| Oyuncu-içi SS | Oyuncunun o maddedeki standart sapması |
-| "Düz çizgi" günü | 1–5 ölçekli tüm maddelerin aynı gün aynı değere sahip olması |
-| Kopya gün | Tüm maddelerin bir önceki günle birebir aynı olması |
-| En uzun seri | Aynı değerin art arda en uzun tekrarı (gün) |
-| Bilgisiz oyuncu | Oyuncu-içi SS < 0,25 olan (neredeyse hep aynı yanıtı veren) oyuncu oranı |
+| Coverage | Share of days answered within the player's active period (first to last response) |
+| Modal share | Share of answers equal to the player's most frequent value |
+| Scale used | Number of distinct values used / number of values on the scale |
+| Within-player SD | The player's standard deviation on that item |
+| "Straight-lined" day | All 1–5 items take the same value on the same day |
+| Copied day | All items identical to the previous day |
+| Longest run | Longest run of the same value (days) |
+| Uninformative player | Share of players with a within-player SD < 0.25 (almost always the same answer) |
 
-Eşikler (0,25) önceden sabittir; duyarlılık analizi olarak 0,10 ve 0,50 da raporlanır.
+The threshold (0.25) is fixed in advance; 0.10 and 0.50 are also reported as a sensitivity analysis.
 
-### S2. Eksiklik rastgele mi?
+### S2. Is missingness random?
 
-Bir oyuncunun kayıtlı olduğu her gün için "wellness yanıtı var mı?" (0/1) değişkeni modellenir:
+For every day within a player's active period, the variable "is there a wellness response?" (0/1) is modelled:
 
-- **Model:** Lojistik regresyon, yanıt ~ önceki günün yükü (log1p) + aynı haftanın günü + takım + oyuncu sabit etkisi. Standart hatalar oyuncuya göre kümelenir.
-- **Önceden belirtilen hipotez:** Önceki günün yükü yanıt olasılığıyla ilişkilidir (yön önceden belirtilmez). İlişki yoksa "bu kapsamda yükle ilişkili eksiklik bulunamadı" yazılır.
-- **Dikkat:** "Seans kaydı yok" dinlenme demek değildir; yük sıfır ile yük bilinmiyor ayrı tutulur.
+- **Model:** logistic regression, response ~ previous-day load (log1p) + day of week + team + player fixed effect. Standard errors are clustered by player.
+- **Pre-specified hypothesis:** previous-day load is associated with the probability of responding (direction not specified in advance). If there is no association, the report states "no load-related missingness found within this scope".
+- **Caution:** "no session logged" does not mean rest; load zero and load unknown are kept apart.
 
-### S3. Oyuncu-içi ve oyuncular-arası ilişkiler
+### S3. Within-player and between-player associations
 
-- Her madde için oyuncular arası varyans payı (ICC(1), tek yönlü rastgele etki modeli). Yorgunluk ve hazırlık için önceki çalışmanın değerleri (%28,2, %33,5) ile **karşılaştırma** olarak raporlanır, yeni bulgu olarak sunulmaz.
-- Madde çiftleri arasındaki korelasyon iki düzeyde: (a) oyuncu ortalamaları arasında (oyuncular-arası), (b) oyuncu ortalamasından sapmalar arasında (oyuncu-içi). İki düzeyde işaretin veya büyüklüğün farklılaşması "ekolojik yanılgı" örneği olarak raporlanır.
-- Karma etkili model: hazırlık ~ yorgunluk_sapma + yorgunluk_oyuncu_ort + (1 | oyuncu). Diğer maddeler için aynı yapı ikincil analiz.
+- For each item, the between-player share of variance (ICC(1), one-way random-effects model). For fatigue and readiness, the values are reported as a **comparison** with those of the earlier project (28.2%, 33.5%), not as a new finding.
+- Correlations between item pairs at two levels: (a) between player means (between players), (b) between deviations from the player mean (within players). A difference in sign or magnitude between the two levels is reported as an example of the "ecological fallacy".
+- Mixed-effects model: readiness ~ fatigue_deviation + fatigue_player_mean + (1 | player). The same structure for the other items as a secondary analysis.
 
-### S4. Sızıntı merdiveni: hazırlığı tahmin etmek ne kadar zor?
+### S4. Leakage ladder: how hard is it to predict readiness?
 
-- **Hedef:** Hazırlık(t), 1–10.
-- **Girdiler:** Hazırlık(t−1 … t−7), diğer altı maddenin t−1 değerleri, yük(t−1). Eksik gecikmeler için gösterge değişkenleri; doldurma (imputation) yalnızca eğitim kümesinden öğrenilir.
-- **Baz modeller (önce bunlar):** B0 eğitim genel ortalaması; B1 oyuncunun eğitim ortalaması; B2 son gözlenen değer (kalıcılık); B3 son 7 günün ortalaması.
-- **Modeller:** M1 Ridge regresyon (havuzlanmış); M2 Histogram tabanlı gradyan artırma. Hiperparametreler yalnızca eğitim kümesi içindeki iç doğrulamayla seçilir.
-- **Doğrulama şemaları (merdiven):**
+- **Target:** readiness(t), 1–10.
+- **Inputs:** readiness(t−1 … t−7), the other six items at t−1, load(t−1). Indicator variables for missing lags; imputation is learned only from the training set.
+- **Baselines (first):** B0 overall training mean; B1 the player's training mean; B2 last observed value (persistence); B3 mean of the last 7 days.
+- **Models:** M1 ridge regression (pooled); M2 histogram-based gradient boosting. Hyperparameters are chosen only by inner validation within the training set.
+- **Validation schemes (the ladder):**
 
-| Basamak | Şema | Beklenen sızıntı |
+| Rung | Scheme | Expected leakage |
 |---|---|---|
-| V1 | Satır düzeyinde rastgele %80/%20 | En yüksek (komşu günler eğitim ve testte) |
-| V2 | V1 + ölçekleme ve doldurma tüm veriden öğrenilir | V1 + ön işleme sızıntısı |
-| V3 | Kronolojik tek kesme (%80/%20), 7 günlük boşlukla | Zamansal sızıntı yok |
-| V4 | Kayan başlangıçlı ileri zincirleme (aylık katlar), 7 günlük boşluk | Zamansal sızıntı yok, daha kararlı tahmin |
-| V5 | Bir oyuncuyu dışarıda bırakma | Oyuncular arası genelleme |
-| V6 | Bir takımı dışarıda bırakma (A→B, B→A) | Takımlar arası aktarım |
+| V1 | Random 80/20 split at row level | Highest (neighbouring days in training and test) |
+| V2 | V1 + scaling and imputation learned from all data | V1 + preprocessing leakage |
+| V3 | Single chronological cut (80/20) with a 7-day gap | No temporal leakage |
+| V4 | Rolling-origin forward chaining (monthly folds), 7-day gap | No temporal leakage, more stable estimate |
+| V5 | Leave one player out | Generalisation across players |
+| V6 | Leave one team out (A→B, B→A) | Transfer across teams |
 
-- **Metrikler:** MAE (birincil), RMSE, MSE (makaleyle karşılaştırma için), ve **kalıcılığa göre beceri** = 1 − MAE(model) / MAE(B2). Belirsizlik: oyuncu kümeli bootstrap (1.000 tekrar), %95 aralık.
-- **Önceden belirtilen hipotezler:**
-  - H1: V1'deki beceri, V3–V5'teki becerinin üzerindedir (sızıntı).
-  - H2: V3–V5'te modellerin kalıcılık bazına göre becerisi küçüktür (aralık sıfırı kapsayabilir).
-  - H3: Kalıcılık bazının MSE'si, makalede raporlanan ≈ 0,7 ile aynı büyüklük mertebesindedir. (Makalenin bölme yöntemi belirsiz olduğu için bu yalnızca bağlam olarak sunulur, makale hakkında bir hüküm olarak değil.)
-- **Akıl sağlığı testi:** Her şemada hedef, oyuncu içinde karıştırıldığında beceri sıfıra yakın çıkmalıdır; çıkmıyorsa boru hattında sızıntı vardır ve analiz durur.
+- **Metrics:** MAE (primary), RMSE, MSE (for comparison with the paper), and **skill over persistence** = 1 − MAE(model) / MAE(B2). Uncertainty: player-cluster bootstrap (1,000 replicates), 95% interval.
+- **Pre-specified hypotheses:**
+  - H1: skill under V1 exceeds skill under V3–V5 (leakage).
+  - H2: under V3–V5, the models' skill over the persistence baseline is small (the interval may include zero).
+  - H3: the MSE of the persistence baseline is of the same order of magnitude as the ≈ 0.7 reported in the paper. (Because the paper's split is unclear, this is presented only as context, not as a judgement on the paper.)
+- **Sanity check:** in each scheme, skill should be close to zero when the target is shuffled within players; if it is not, the pipeline leaks and the analysis stops.
 
-## 5. Dışlama kuralları
+## 5. Exclusion rules
 
-- S1 ve S3: en az 30 wellness yanıtı olan oyuncular. Duyarlılık: dışlama yok.
-- S4: hedef gününde hazırlık yanıtı olmayan satırlar dışlanır (hedef bilinmiyor). Girdilerdeki eksiklik dışlama nedeni değildir.
-- Hiçbir oyuncu, sonuçlara bakılarak dışlanmaz.
+- S1 and S3: players with at least 30 wellness responses. Sensitivity: no exclusion.
+- S4: rows without a readiness response on the target day are excluded (the target is unknown). Missing inputs are not a reason for exclusion.
+- No player is excluded on the basis of the results.
 
-## 6. Raporlama
+## 6. Reporting
 
-- Birincil sonuçlar Bölüm 4'teki tablolardır. Ek analizler "keşifsel" olarak etiketlenir.
-- Her sayı, onu üreten komut ve verinin MD5'i ile birlikte kayıt altına alınır (`results/run_log.jsonl`).
-- "Hipotez desteklenmedi" ve "fark bulunamadı" geçerli ve raporlanacak sonuçlardır.
+- The primary results are the tables in Section 4. Additional analyses are labelled "exploratory".
+- Every number is recorded together with the command that produced it and the MD5 of the data (`results/run_log.jsonl`).
+- "Hypothesis not supported" and "no difference found" are valid results and will be reported.
 
-## 7. Etik ve gizlilik (hukuki tavsiye değildir)
+## 7. Ethics and privacy (not legal advice)
 
-- Veri, oyuncuların açık yayına yazılı onayı ve Norveç Veri Koruma Kurumu onayıyla anonimleştirilerek yayımlanmıştır. Bu proje yine de iki küçük takımla çalıştığı için yeniden kimliklendirme riskini ciddiye alır.
-- **Sakatlık, hastalık ve maç performansı verisi okunmaz.** Wellness maddeleri (ruh hali, stres, uyku) sağlıkla ilişkili sayılabileceğinden yalnızca toplulaştırılmış biçimde raporlanır.
-- **Yayımlanan hiçbir çıktıda oyuncu kimliği, oyuncu bazında tarihli seri veya tekil satır bulunmaz.** Oyuncu düzeyindeki dağılımlar yalnızca kimliksiz, sıralanmış biçimde gösterilir. Bu kural otomatik testle denetlenir.
-- Ham veri ve türetilmiş veri repoya konmaz; indirme betiği ve atıf verilir.
-- Hiçbir analiz, bir oyuncunun veya takımın kim olduğunu tahmin etmeye yönelik değildir.
+- The data were anonymised and published with the players' written consent to open publication and with the approval of the Norwegian data protection authority. Because the project works with two small teams, it nonetheless takes the risk of re-identification seriously.
+- **Injury, illness and match-performance data are not read.** Because wellness items (mood, stress, sleep) may count as health-related, they are reported only in aggregate.
+- **No published output contains a player identifier, a dated series per player or an individual row.** Player-level distributions are shown only unlabelled and sorted. This rule is enforced by an automated test.
+- Raw and derived data are not placed in the repository; a download script and attribution are provided.
+- No analysis attempts to infer who a player or a team is.
 
-## 8. Sapmalar
+## 8. Deviations
 
-### D1 — Akıl sağlığı testinin tasarımı değişti (11 Aralık 2026, gerçek veri görülmeden önce)
+### D1 — The design of the sanity check changed (11 December 2026, before the real data were seen)
 
-- **Planlanan:** Hedef oyuncu içinde karıştırılır; beceri sıfıra yakın çıkmalı.
-- **Sorun:** Sentetik veride bu test, sızıntı imkânı olmayan şemalarda bile (V5 oyuncu dışarıda, V6 takım dışarıda) ridge için 7 günlük ortalamaya (B3) göre yaklaşık %10 beceri verdi. Kök neden: oyuncu içinde karıştırılan hedef hâlâ oyuncunun ortalama düzeyini taşıyor ve bu düzey gerçek gecikmelerden ve diğer maddelerden meşru biçimde öğrenilebiliyor. Ridge bu düzeyi 7 günlük ortalamadan daha iyi kestiriyor. Yani test sızıntıyı değil meşru öğrenmeyi ölçüyordu; geçerli bir sıfır testi değildi.
-- **Yeni tasarım:** Hedef **tüm satırlar arasında** karıştırılır ve ridge, eğitim genel ortalamasıyla (B0) kıyaslanır. Bu durumda girdilerle hedef arasında hiçbir meşru bağ kalmaz; beceri ≥ 0,02 sızıntı sayılır. Testin gücünü göstermek için V1'de **pozitif kontrol** eklendi: test etiketlerini içeren oyuncu ortalaması özelliği (kasıtlı sızıntı) ile yalnızca eğitimden hesaplanan sürüm kıyaslanır; sızıntılı kol önde çıkmalıdır.
-- **Sınırlılık:** Küresel karıştırma, test etiketlerinin özelliklere girmesi türündeki sızıntıları yakalar; komşu günlerin otokorelasyonundan gelen "zamansal" iyimserliği yakalamaz. O tür iyimserlik zaten merdivenin kendisinde (V1 ile V3–V5 farkı) ölçülüyor.
-- **Bu değişiklik sentetik veri üzerinde, gerçek veriye ait hiçbir sonuç görülmeden yapıldı.**
+- **Planned:** the target is shuffled within players; skill should be close to zero.
+- **Problem:** on synthetic data this test gave ridge a skill of about 10% over the 7-day mean (B3) even under schemes where leakage is impossible (V5 leave one player out, V6 leave one team out). Root cause: a target shuffled within players still carries the player's average level, and that level can legitimately be learned from the real lags and the other items. Ridge estimates this level better than the 7-day mean. The test was measuring legitimate learning rather than leakage, so it was not a valid null test.
+- **New design:** the target is shuffled **across all rows** and ridge is compared with the overall training mean (B0). No legitimate link then remains between inputs and target; a skill ≥ 0.02 counts as a leak. To show the power of the test, a **positive control** was added under V1: a player-mean feature that contains the test labels (a deliberate leak) is compared with a version computed from training rows only; the leaky arm should come out ahead.
+- **Limitation:** global shuffling catches leaks in which test labels enter the features; it does not catch the "temporal" optimism that comes from autocorrelation between neighbouring days. That optimism is already measured by the ladder itself (the difference between V1 and V3–V5).
+- **This change was made on synthetic data, before any result from the real data was seen.**
 
-### D2 — Bilgi notu: ölçek yönü kısmen belgelendi (11 Aralık 2026, gerçek veri görülmeden önce)
+### D2 — Note for the record: scale direction partly documented (11 December 2026, before the real data were seen)
 
-- Plan değişmedi; Go/No-Go madde 6 için yeni bir kaynak bulundu.
-- SoccerMon verisi PmSys uygulamasıyla toplandı. Aynı uygulamanın kardeş veri seti PMData'nın makalesi (Thambawita ve ark. 2020, ACM MMSys'20, Bölüm 3.2) **hazırlık** için yönü belgeliyor: 0 "hiç hazır değil", 10 "daha iyi hissedemem, her şeye hazırım". SoccerMon makalesi aynı maddeyi 1–10 olarak veriyor; alt sınırın 0 mı 1 mi olduğu Go/No-Go madde 4'te gözlenen aralıkla kontrol edilecek.
-- 1–5 ölçekli maddeler (yorgunluk, ruh hali, uyku kalitesi, kas ağrısı, stres) için aynı makale yalnızca "3 normal, 1–2 normalin altı, 4–5 normalin üstü" diyor; yön **belirsiz kalıyor**. Bu maddeler için "yüksek = iyi" türü cümle yazılmaz; yazarlara soru sorulabilir.
+- The plan did not change; a new source was found for Go/No-Go check 6.
+- SoccerMon was collected with the PmSys app. The paper on PMData, a sister dataset from the same app (Thambawita et al. 2020, ACM MMSys'20, Section 3.2), documents the direction of **readiness**: 0 "not ready at all", 10 "could not feel better, ready for anything". The SoccerMon paper gives the same item as 1–10; whether the lower bound is 0 or 1 will be checked against the observed range in Go/No-Go check 4.
+- For the 1–5 items (fatigue, mood, sleep quality, soreness, stress) the same paper says only "3 normal, 1–2 below normal, 4–5 above normal"; the direction **remains unclear**. No statement of the form "high = good" is made for these items; the authors may be asked.
 
-### D3 — Dış değerlendirme sonrası eklemeler (11 Aralık 2026, gerçek veri görülmeden önce)
+### D3 — Additions after external review (11 December 2026, before the real data were seen)
 
-Proje tanımı 4 ayrı değerlendirici perspektifiyle incelendi. Kabul edilen, reddedilen ve zaten uygulanmış olanlar:
+The project description was reviewed from four separate reviewer perspectives. Points accepted, rejected and already implemented:
 
-**Kabul edildi ve uygulandı**
-1. **S1 eşiğinin kapsamı:** Oyuncu-içi SS < 0,25 eşiği (ve duyarlılık eşikleri) yalnızca 1–5 ölçekli maddelere uygulanır. Hazırlık (1–10), uyku süresi (saat) ve ölçeği belirsiz stres bu eşikle değerlendirilmez. (Kodda eşik tüm maddelere uygulanıyordu; düzeltildi.) 94 gün "3", 6 gün "4" veren bir oyuncunun SS'si 0,239'dur, yani eşik tek başına kırılgandır.
-2. **S1 ek metrikleri:** Ölçekten bağımsız **normalize Shannon entropisi** (0 = hep aynı yanıt, 1 = ölçeğin tüm değerleri eşit sıklıkta) eklendi. Duyarlılık eşiklerine **0,35** eklendi (0,10 / 0,25 / 0,35 / 0,50).
-3. **S2 duyarlılık modeli:** Ana model **oyuncu sabit etkili lojistik regresyon olarak kalır** (ön kayıtlı; sorulan soru oyuncu-içi ilişki, sabit etkiler oyuncular arası karışıklığı tamamen ayıklar; oyuncu başına gün sayısı yüzlerle ifade edildiğinden "incidental parameters" yanlılığı ihmal edilebilir düzeydedir). Buna ek olarak **rastgele kesişimli lojistik model (GLMM)**, oyuncunun ortalama yükünü ayrı bir terim olarak içerecek şekilde (Mundlak) duyarlılık analizi olarak raporlanır. Bu model her gün dolduran oyuncuları da örneklemde tutar. Sentetik veride iki model aynı etkiyi buluyor (−0,353 ve −0,352; yerleştirilen −0,35).
-4. **V4 netleştirmesi:** V4'te eğitim penceresi **genişleyen (expanding)** tiptedir: her aylık test katı için, o aydan 7 gün öncesine kadarki tüm veri eğitimde kullanılır.
+**Accepted and implemented**
+1. **Scope of the S1 threshold:** the within-player SD < 0.25 threshold (and the sensitivity thresholds) applies only to the 1–5 items. Readiness (1–10), sleep duration (hours) and stress, whose scale is unclear, are not assessed with this threshold. (The code applied the threshold to every item; this was corrected.) A player who answers "3" on 94 days and "4" on 6 days has an SD of 0.239, so the threshold on its own is fragile.
+2. **Additional S1 metrics:** scale-independent **normalised Shannon entropy** (0 = always the same answer, 1 = all values on the scale equally frequent) was added. **0.35** was added to the sensitivity thresholds (0.10 / 0.25 / 0.35 / 0.50).
+3. **S2 sensitivity model:** the main model **remains a logistic regression with player fixed effects** (pre-registered; the question asked concerns the within-player association, fixed effects remove between-player confounding entirely, and with hundreds of days per player the incidental-parameters bias is negligible). In addition, a **random-intercept logistic model (GLMM)** including the player's mean load as a separate term (Mundlak) is reported as a sensitivity analysis. This model also keeps players who report every day in the sample. On synthetic data both models recover the same effect (−0.353 and −0.352; planted −0.35).
+4. **Clarification of V4:** the training window in V4 is **expanding**: for each monthly test fold, all data up to 7 days before that month are used for training.
 
-**Zaten uygulanmıştı**
-- S2 modelinde **haftanın günü** sabit etkisi baştan beri var (izin günü etkisini ayırmak için).
-- "Yük kaydı yok" ile "yük sıfır" ayrımı baştan beri var.
-- Oyuncu düzeyindeki grafikler kimliksiz, sıralı ve tarih/takım etiketsiz; uç değerler işaretlenmiyor.
+**Already implemented**
+- A **day-of-week** fixed effect has been in the S2 model from the start (to separate the effect of days off).
+- The distinction between "no load logged" and "load zero" has been in place from the start.
+- Player-level figures are unlabelled, sorted and carry no date or team labels; extreme values are not highlighted.
 
-**Sınırlılık olarak eklendi (kapsam değişmedi)**
-- **Maç günü (MD) döngüsü:** Maç günü bilgisi maç performansı klasöründe ve bu klasör kapsam dışında. Haftanın günü sabit etkisi bu döngünün bir kısmını yakalar; kalan kısmı sınırlılık olarak raporlanır.
-- **"Gelecekteki görülmemiş oyuncu" (zaman + oyuncu birlikte):** V1–V6'ya eklenmedi; tartışma bölümünde not edilecek.
+**Added as limitations (scope unchanged)**
+- **Match-day (MD) cycle:** match-day information is in the match-performance folder, which is out of scope. The day-of-week fixed effect captures part of this cycle; the rest is reported as a limitation.
+- **"Future unseen player" (time and player held out together):** not added to V1–V6; to be noted in the discussion.
 
-**Reddedildi**
-- **1–5 maddelerin yönünü veriden çıkarmak** (ör. hazırlıkla korelasyonun işaretinden): Bu, Go/No-Go madde 6'daki ilkeye aykırıdır. Yön bu yolla çıkarılırsa S3'teki maddeler arası korelasyonların işareti hakkındaki her yorum döngüsel olur. Yön yalnızca belgeden veya yazarlardan öğrenilir. Bu korelasyonlar betimsel olarak raporlanabilir, ama yön çıkarımı için kullanılmaz.
+**Rejected**
+- **Inferring the direction of the 1–5 items from the data** (e.g. from the sign of their correlation with readiness): this contradicts the principle in Go/No-Go check 6. If direction were inferred this way, every interpretation of the sign of the inter-item correlations in S3 would become circular. Direction is learned only from documentation or from the authors. These correlations may be reported descriptively but are not used to infer direction.
 
-### D4 — Stres ölçeği Go/No-Go sonucuyla belirlendi (11 Aralık 2026, Go/No-Go'dan sonra, analizlerden önce)
+### D4 — Stress scale determined by the Go/No-Go result (11 December 2026, after Go/No-Go, before the analyses)
 
-- Go/No-Go madde 4: gerçek veride stres değerleri 1–5 aralığında (n = 16.997, ölçek dışı veya ondalıklı değer yok). Makaledeki 1–10 ifadesi veride karşılık bulmuyor.
-- Bu nedenle stres 1–5 maddeler arasına alındı: S1'deki SS eşikleri, entropi ve "düz çizgi" / "kopya gün" kontrolleri artık beş maddeyle (yorgunluk, ruh hali, uyku kalitesi, kas ağrısı, stres) yapılır. Plan Bölüm 4 S1 zaten "1–5 ölçekli tüm maddeler" diyordu; bu değişiklik planı daraltmıyor, belirsizliği çözüyor.
-- Go/No-Go sonucu: 1 (MD5), 3 (şema), 5 (50 oyuncu; 17.008 rapor günü, makalede 17.002) geçti → **GO**. Ölçek yönü (madde 6) hazırlık dışında belirsiz.
-- Bu değişiklik yapılırken S1–S4'ün hiçbir sonucu görülmemişti.
+- Go/No-Go check 4: in the real data, stress values lie within 1–5 (n = 16,997, no out-of-scale or fractional values). The 1–10 range given in the paper is not observed in the data.
+- Stress was therefore moved to the 1–5 items: the SD thresholds, entropy and "straight-lined" / "copied day" checks in S1 are now computed over five items (fatigue, mood, sleep quality, soreness, stress). Section 4, S1 of the plan already referred to "all 1–5 items"; this change does not narrow the plan but resolves an ambiguity.
+- Go/No-Go result: checks 1 (MD5), 3 (schema) and 5 (50 players; 17,008 report days, paper 17,002) passed → **GO**. Scale direction (check 6) unclear except for readiness.
+- No result of S1–S4 had been seen when this change was made.
 
-### D5 — S2 sonrası keşifsel analiz (11 Aralık 2026, S1–S4 sonuçları görüldükten SONRA)
+### D5 — Exploratory analysis after S2 (11 December 2026, AFTER the S1–S4 results were seen)
 
-Bu bölümdeki her şey **keşifseldir, ön kayıtlı değildir** ve sonuçlar görüldükten sonra yapılmıştır.
+Everything in this section is **exploratory, not pre-registered**, and was done after the results were seen.
 
-- **Neden:** Ön kayıtlı S2 modeli, önceki günün yükü arttıkça anket doldurma olasılığının arttığını gösterdi (katsayı +0,25). Yanıt oranları grafiği bu ilişkinin yük yoğunluğundan değil, "sıfır yük" günlerinden geldiğini düşündürdü. Sıfır yüklü günlerin oranı (%43,6) elit futbol için dinlenme olarak yüksek göründü.
-- **Bulgu 1 (veri yapısı):** `daily_load` dosyasında yük, seans kaydı olmayan her günde 0 olarak doldurulmuş: 10.909 sıfır yüklü günün 10.903'ünde hiç seans kaydı yok; pozitif yüklü günlerin hepsinde kayıt var. Yani bu veri setinde **"dinlenme" ile "o gün uygulamaya kayıt girilmemesi" ayırt edilemiyor.** Plandaki "yük sıfır ile yük bilinmiyor ayrı tutulur" ilkesi bu veride uygulanamadı; `load_prev_known` değişkeni bu ayrımı yapamıyor. Bu, ön kayıtlı S2 modelinin yorumunu sınırlar.
-- **Bulgu 2:** Yalnızca antrenman günlerinden sonraki günlerde, yükün yoğunluğu ile anket doldurma arasında ilişki bulunmadı (katsayı −0,025, %95 GA −0,109 ile 0,059; 49 oyuncu, 14.018 gün).
-- **Bulgu 3:** Bugünkü yanıt oranı, önceki gün anket doldurulup doldurulmamasına göre ayrıldığında: önceki gün anket var ve yük kaydı var %88; anket var, yük kaydı yok %81; anket yok, yük kaydı var %62; anket yok, yük kaydı yok %21. Eksiklik büyük ölçüde **uygulama kullanımındaki kopuklukların sürmesinden** geliyor.
-- **Ek grafik ve tablo:** `s2_exploratory_engagement.png/.csv`, `s2_exploratory.json`, `s2_exploratory_zero_load.json`. S2 grafiğindeki "0 (dinlenme)" etiketi "0 (kayıt yok)" olarak düzeltildi.
+- **Why:** the pre-registered S2 model showed that the probability of reporting rose with previous-day load (coefficient +0.25). The report-rate figure suggested that this association came from "zero-load" days rather than from load intensity. The share of zero-load days (43.6%) looked high for rest days in elite football.
+- **Finding 1 (data structure):** in the `daily_load` file, load is filled with 0 on every day without a session record: 10,903 of the 10,909 zero-load days have no session record at all, and every day with positive load has one. In this dataset **"rest" cannot be distinguished from "nothing was logged in the app that day".** The plan's principle of keeping "load zero" and "load unknown" apart could not be applied to these data; the `load_prev_known` variable cannot make this distinction. This limits the interpretation of the pre-registered S2 model.
+- **Finding 2:** on days following a training day only, no association was found between load intensity and reporting (coefficient −0.025, 95% CI −0.109 to 0.059; 49 players, 14,018 days).
+- **Finding 3:** splitting today's report rate by whether a report was made the previous day: report yesterday and load logged 88%; report yesterday, no load logged 81%; no report yesterday, load logged 62%; no report yesterday, no load logged 21%. Missingness appears to be largely explained by **persistent lapses in app use**.
+- **Additional figure and tables:** `s2_exploratory_engagement.png/.csv`, `s2_exploratory.json`, `s2_exploratory_zero_load.json`. The label "0 (rest)" in the S2 figure was corrected to "0 (no record)".
 
-### D6 — Bilgi notu: ölçek yönü ve önceki çalışmalar (11 Aralık 2026, sonuçlardan sonra)
+### D6 — Note for the record: scale direction and previous studies (11 December 2026, after the results)
 
-- Plan değişmedi. Literatür taramasında Liu ve Li (2026, *PLOS ONE* e0362663) bulundu. Bu çalışma, veri seti makalesindeki PmSys ekran görüntüsüne dayanarak **yorgunlukta yüksek puan = daha dinç**, Jarmann (2023) tezine dayanarak **kas ağrısında 1 = "çok ağrılı", 5 = "harika hissediyorum"** olduğunu aktarıyor. Bu iki madde için yön artık ikincil kaynaklarla belgeli sayılır (doğrudan doğrulanmadı). Ruh hali, uyku kalitesi ve stres için yön hâlâ belirsiz.
-- Aynı çalışma, sıfır yükün "seans yok" anlamına geldiğini (D5'teki Bulgu 1) bizden önce belgelemiştir; `sonuclar.md` buna göre atıf notu aldı.
+- The plan did not change. The literature review found Liu and Li (2026, *PLOS ONE* e0362663). Citing the PmSys screenshot in the dataset paper, this study reports that **a high fatigue score = fresher**, and citing Jarmann's (2023) thesis, that **soreness 1 = "very sore", 5 = "feeling great"**. For these two items the direction is now considered documented by secondary sources (not verified directly). Direction remains unclear for mood, sleep quality and stress.
+- The same study documented, before this project, that zero load means "no session" (Finding 1 in D5); an attribution note was added to the results document accordingly.
 
-### D7 — S5 ön kaydı: anket kalitesi tahmin başarısını etkiliyor mu? (14 Aralık 2026, S5 gerçek veride çalıştırılmadan önce)
+### D7 — Pre-registration of S5: does questionnaire quality affect forecasting skill? (14 December 2026, before S5 was run on the real data)
 
-**Durum:** Yazıldı ve kod sentetik veride sınandı. **Gerçek veride henüz çalıştırılmadı**; proje sahibinin onayından sonra çalıştırılacak. Bu metin onaydan sonra değiştirilirse değişiklik ayrı bir sapma olarak eklenir.
+**Status:** written, and the code tested on synthetic data. **Not yet run on the real data**; it will be run after the project owner's approval. If this text is changed after approval, the change is added as a separate deviation.
 
-**Gerekçe:** S1, oyuncuların yanıt değişkenliğinin çok farklı olduğunu gösterdi; S4, hazırlık tahmininde modellerin basit bazları ancak az farkla geçtiğini. Hep benzer puan veren oyuncularda "dünkü değer" zaten doğruya yakın olduğu için hata küçük görünür, ama bu modelin bir şey öğrendiğini göstermez. Havuzlanmış S4 sonuçları bu iki etkiyi karıştırıyor olabilir.
+**Rationale:** S1 showed that players differ greatly in how much their answers vary; S4 showed that the models beat simple baselines only by a small margin in readiness forecasting. For players who always give similar scores, the "previous value" is already close to the observed value, so the error looks small, but that does not show that a model has learned anything. The pooled S4 results may mix these two effects.
 
-**Gruplama:**
-- Oyuncular, S1'deki kapsama kuralını sağlayanlar arasından (en az 30 rapor), beş 1–5 maddedeki (yorgunluk, ruh hali, uyku kalitesi, kas ağrısı, stres) **normalize entropilerinin ortalamasına** göre sıralanır ve eşit büyüklükte üç gruba ayrılır: düşük, orta, yüksek değişkenlik. Eşitlik durumunda sıralama oyuncu kodunun alfabetik sırasıyla bozulur.
-- Gruplama hedef değişkeni (hazırlık) kullanmaz; model girdisi değildir, yalnızca sonuçları ayırmak için kullanılır.
+**Grouping:**
+- Among the players who meet the S1 coverage rule (at least 30 reports), players are ranked by the **mean of their normalised entropies** across the five 1–5 items (fatigue, mood, sleep quality, soreness, stress) and split into three equal-sized groups: low, middle and high variability. Ties are broken by the alphabetical order of the player code.
+- The grouping does not use the target (readiness); it is not a model input and is used only to split the results.
 
-**Analiz:**
-- S4'teki tahminler (aynı modeller, aynı katlar) yeniden üretilir; **V4 (ileri zincirleme)** ve **V5 (oyuncu dışarıda)** şemaları için test satırları gruplara ayrılır.
-- Her grup × şema için: oyuncu ve satır sayısı; dünkü değer (B2), 7 günlük ortalama (B3), ridge (M1) ve gradyan artırma (M2) için MAE; M1 ve M2'nin B2'ye ve B3'e göre becerisi; grup içinde oyuncu kümeli bootstrap ile %95 güven aralığı (1.000 tekrar).
-- **Birincil karşılaştırma:** M2'nin B3'e göre becerisi, düşük ve yüksek değişkenlik grupları arasında; fark için grup içi bootstrap farklarından %95 aralık.
+**Analysis:**
+- The S4 predictions (same models, same folds) are reproduced; test rows under the **V4 (rolling origin)** and **V5 (leave one player out)** schemes are split by group.
+- For each group × scheme: number of players and rows; MAE of the previous value (B2), the 7-day mean (B3), ridge (M1) and gradient boosting (M2); skill of M1 and M2 over B2 and B3; 95% confidence interval from a within-group player-cluster bootstrap (1,000 replicates).
+- **Primary comparison:** M2's skill over B3 between the low- and high-variability groups; a 95% interval for the difference from the within-group bootstrap differences.
 
-**Önceden belirtilen beklentiler:**
-- E1: B2'nin (dünkü değer) MAE'si düşük değişkenlik grubunda yüksek değişkenlik grubundan küçüktür.
-- E2: M2'nin B3'e göre becerisi düşük değişkenlik grubunda yüksek değişkenlik grubundan küçüktür.
-- Beklentiler tutmazsa, aralık sıfırı kapsıyorsa veya ters yönde çıkarsa olduğu gibi raporlanır.
+**Pre-specified expectations:**
+- E1: the MAE of B2 (previous value) is smaller in the low-variability group than in the high-variability group.
+- E2: M2's skill over B3 is smaller in the low-variability group than in the high-variability group.
+- If the expectations do not hold, if the interval includes zero or if the result goes in the opposite direction, this is reported as observed.
 
-**Sınırlılık:** Grup başına yaklaşık 16 oyuncu olduğundan güven aralıkları geniş olacaktır; sonuçlar keşif değil, ön kayıtlı ama düşük güçlü bir karşılaştırmadır.
+**Limitation:** with about 16 players per group, the confidence intervals will be wide; the results are a pre-registered but low-powered comparison, not an exploratory analysis.
 
-### D8 — Bilgi notu: ölçek yönü için birincil kaynak doğrulaması (14 Aralık 2026, sonuçlardan sonra)
+### D8 — Note for the record: verification of scale direction against the primary source (14 December 2026, after the results)
 
-- Plan, kod ve sonuçlar değişmedi. Veri seti makalesinin yayıncı sayfasındaki Şekil 2 (PmSys ekran görüntüleri) ve Tablo 1 doğrudan incelendi.
-- **Yön, birincil kaynaktan belgelendi:** hazırlık (1 = "hiç hazır değil" … 10 = "sabırsızlanıyorum"), yorgunluk (1 = "çok yorgun" … 5 = "çok dinç"), uyku kalitesi (1 = "uykusuzluk" … 5 = "mükemmel uyku"). D6'daki yorgunluk için "ikincil kaynak" ifadesi bu doğrulamayla birincil kaynağa taşınmıştır.
-- **Hâlâ belgesiz:** ruh hali ve stres için şekilde ekran yoktur; kas ağrısı için yalnızca ikincil aktarım (Jarmann 2023, Liu ve Li 2026 üzerinden) vardır. Bu üç madde için yön içeren cümle yazılmaz (Go/No-Go madde 6 ilkesi geçerlidir).
-- **Stres ölçeği:** Tablo 1'de stres 1–10, ana metinde kalan maddeler 1–5 olarak geçer; bu çelişki D4'teki gözlemle (veride 1–5) birlikte okunmalıdır.
-- Bu not yalnızca belgeleme içindir; hiçbir analiz kararını değiştirmez.
+- Plan, code and results unchanged. Figure 2 (PmSys screenshots) and Table 1 on the publisher's page of the dataset paper were examined directly.
+- **Direction documented from the primary source:** readiness (1 = "Not ready at all" … 10 = "Can't wait!"), fatigue (1 = "Very tired" … 5 = "Very fresh"), sleep quality (1 = "Insomnia" … 5 = "Excellent sleep"). Fatigue, previously documented only by a secondary source (D6), is now documented by the primary source.
+- **Still undocumented:** the figure contains no screen for mood or stress; for soreness there is only a secondary report (via Jarmann 2023 and Liu and Li 2026). No sentence that depends on direction is written for these three items (the principle of Go/No-Go check 6 applies).
+- **Stress scale:** Table 1 gives stress as 1–10, while the main text gives the remaining items as 1–5; this inconsistency should be read together with the observation in D4 (1–5 in the data).
+- This note is for documentation only; it does not change any analysis decision.
 
-### D9 — Bilgi notu: ölçek yönü, ikincil kaynakla tamamlandı (14 Aralık 2026, sonuçlardan sonra)
+### D9 — Note for the record: scale direction completed from a secondary source (14 December 2026, after the results)
 
-- Plan, kod ve sonuçlar değişmedi. Jarmann (2023) tezinin tam metni incelendi. Tablo 2.1 (Wiik ve ark. 2019'a dayanarak) beş 1–5 maddenin ölçek uçlarını verir: yorgunluk 1 = "çok yorgun", 5 = "çok dinç"; kas ağrısı 1 = "çok ağrılı", 5 = "harika hissediyorum"; uyku kalitesi 1 = "uykusuzluk", 5 = "çok dinlendirici uyku"; ruh hali 1 = "çok kötü ruh hali", 5 = "çok iyi ruh hali"; stres 1 = "çok stresli", 5 = "çok rahat".
-- Bu, D8'deki "hâlâ belgesiz" listesini daraltır: ruh hali, kas ağrısı ve stres için yön artık ikincil bir kaynaktan bilinir (birincil kaynakta bu üç madde için ekran yoktur). **Stres maddesinde yüksek puan daha az stres anlamına gelir.**
-- Yön gerektiren yorumlarda bu madde ikincil kaynak olarak anılmalıdır. Tüm 1–5 maddelerin hazırlıkla pozitif ilişkili olması bu yönlerle tutarlıdır; yön, plan gereği, bu korelasyonlardan çıkarılmamıştır.
-- Bu not yalnızca belgeleme içindir; hiçbir analiz kararını değiştirmez.
+- Plan, code and results unchanged. The full text of Jarmann's (2023) thesis was examined. Table 2.1 (after Wiik et al. 2019) gives the scale anchors of the five 1–5 items: fatigue 1 = "Very tired", 5 = "Very fresh"; soreness 1 = "Very sore", 5 = "Feeling great"; sleep quality 1 = "Insomnia", 5 = "Very restful"; mood 1 = "Very bad mood", 5 = "Very good mood"; stress 1 = "Highly stressed", 5 = "Very relaxed".
+- This narrows the "still undocumented" list in D8: the direction of mood, soreness and stress is now known from a secondary source (the primary source has no screen for these three items). **On the stress item, a high score means less stress.**
+- In interpretations that depend on direction, the secondary source should be cited for these items. That all 1–5 items correlate positively with readiness is consistent with these directions; in line with the plan, direction was not inferred from these correlations.
+- This note is for documentation only; it does not change any analysis decision.
+
+### D10 — Note for the record: translation of the repository and the original source of the scale anchors (14 December 2026, after the results)
+
+- Plan, analysis logic and numerical results unchanged; only output labels and messages in the code were translated.
+- **Translation.** The repository was converted from Turkish to English. This file is a translation of the plan and of deviations D1–D9; the final Turkish text is in commit `41de819` (D1–D7 first appear in `fca78d5`, D8 in `f7f9d7c`) and governs in case of any discrepancy. Figure titles, table labels and the Go/No-Go report are generated in English from this point on. Outputs in `results/real/` produced before the translation keep their Turkish labels until they are regenerated, and earlier entries in the append-only run log keep theirs permanently.
+- **Original source of the scale anchors.** Wiik et al. (2019, CBMI, Table I) was examined. It gives the same anchors for the five 1–5 items as Jarmann (2023, Table 2.1), so the latter reproduces the former. Wiik et al. describe the same PmSys app on earlier data (two Norwegian teams, 2017 and 2018), not SoccerMon. The wording of one anchor differs between the app screen in the dataset paper and this table (sleep quality 5: "Excellent sleep" on screen, "Very restful" in the table); the direction is the same.
+- This note is for documentation only; it does not change any analysis decision.
