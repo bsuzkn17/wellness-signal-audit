@@ -148,14 +148,14 @@ def report_rate_by_load(table: pd.DataFrame, out: Path, synthetic: bool) -> pd.D
     known.loc[pos, "load_bin"] = pd.qcut(known.loc[pos, "log_load_prev"], 4, labels=["Q1", "Q2", "Q3", "Q4"]).astype(str)
     order = ["0 (no record)", "Q1", "Q2", "Q3", "Q4"]
     rate = known.groupby("load_bin")["reported"].agg(["mean", "size"]).reindex(order).reset_index()
-    fig, ax = plt.subplots(figsize=(6, 3))
+    fig, ax = plt.subplots(figsize=(7, 3.3))
     ax.bar(rate["load_bin"], rate["mean"], color=BLUE, width=0.6)
     for xv, (m, n) in enumerate(zip(rate["mean"], rate["size"])):
         ax.text(xv, m + 0.01, f"{100 * m:.0f}%\n(n={n})", ha="center", fontsize=8, color=INK)
     ax.set_ylim(0, 1.1)
     ax.set_ylabel("Next-day wellness report rate", fontsize=9, color=INK2)
-    ax.set_xticks(range(5), ["0\n(no session logged)"] + qlabels, fontsize=8)
-    ax.set_xlabel("Previous-day load: self-reported sRPE (RPE × minutes, AU); \"0\" = no session logged, so rest and\nunlogged days look the same", fontsize=8, color=INK2)
+    ax.set_xticks(range(5), ["0\nnone logged"] + qlabels, fontsize=8)
+    ax.set_xlabel("Previous-day load, self-reported sRPE (AU). 0 = no session logged: rest and non-use look the same", fontsize=8, color=INK2)
     ax.set_title("Is the questionnaire skipped more often after heavy days?", fontsize=11, color=INK, loc="left")
     _style(ax)
     ax.grid(axis="x", visible=False)
