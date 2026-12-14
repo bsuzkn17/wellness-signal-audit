@@ -201,3 +201,11 @@ Bu bölümdeki her şey **keşifseldir, ön kayıtlı değildir** ve sonuçlar g
 - Beklentiler tutmazsa, aralık sıfırı kapsıyorsa veya ters yönde çıkarsa olduğu gibi raporlanır.
 
 **Sınırlılık:** Grup başına yaklaşık 16 oyuncu olduğundan güven aralıkları geniş olacaktır; sonuçlar keşif değil, ön kayıtlı ama düşük güçlü bir karşılaştırmadır.
+
+### D8 — Bilgi notu: ölçek yönü için birincil kaynak doğrulaması (14 Aralık 2026, sonuçlardan sonra)
+
+- Plan, kod ve sonuçlar değişmedi. Veri seti makalesinin yayıncı sayfasındaki Şekil 2 (PmSys ekran görüntüleri) ve Tablo 1 doğrudan incelendi.
+- **Yön, birincil kaynaktan belgelendi:** hazırlık (1 = "hiç hazır değil" … 10 = "sabırsızlanıyorum"), yorgunluk (1 = "çok yorgun" … 5 = "çok dinç"), uyku kalitesi (1 = "uykusuzluk" … 5 = "mükemmel uyku"). D6'daki yorgunluk için "ikincil kaynak" ifadesi bu doğrulamayla birincil kaynağa taşınmıştır.
+- **Hâlâ belgesiz:** ruh hali ve stres için şekilde ekran yoktur; kas ağrısı için yalnızca ikincil aktarım (Jarmann 2023, Liu ve Li 2026 üzerinden) vardır. Bu üç madde için yön içeren cümle yazılmaz (Go/No-Go madde 6 ilkesi geçerlidir).
+- **Stres ölçeği:** Tablo 1'de stres 1–10, ana metinde kalan maddeler 1–5 olarak geçer; bu çelişki D4'teki gözlemle (veride 1–5) birlikte okunmalıdır.
+- Bu not yalnızca belgeleme içindir; hiçbir analiz kararını değiştirmez.

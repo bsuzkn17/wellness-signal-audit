@@ -6,15 +6,15 @@ Profesyonel futbol kulüplerinde oyuncular her sabah telefonlarından kısa bir 
 
 ## Veri
 
-Bu projede kullandığımız veri, **SoccerMon** adlı açık bir veri seti. Norveç'teki Simula Research Laboratory araştırmacıları tarafından hazırlandı ve 2024'te *Scientific Data* dergisinde yayımlandı (Midoglu ve ark., 2024). Veri, Norveç kadınlar birinci liginden iki elit takımın 2020 ve 2021 sezonlarını kapsıyor. Bu sürede 50 oyuncunun PmSys adlı uygulamayla girdiği yaklaşık 17 bin günlük anket ile antrenman yükü kayıtlarını içeriyor. Oyuncular verilerinin açık yayımlanmasına onay vermiş. Veri CC BY 4.0 lisansıyla, kaynak gösterildiği sürece herkesin kullanımına açık.
+Bu projede kullanılan veri, **SoccerMon** adlı açık bir veri seti. Norveç'teki Simula Research Laboratory araştırmacıları tarafından hazırlandı ve 2024'te *Scientific Data* dergisinde yayımlandı (Midoglu ve ark., 2024). Veri, Norveç kadınlar birinci liginden iki elit takımın 2020 ve 2021 sezonlarını kapsıyor. Bu sürede 50 oyuncunun PmSys adlı uygulamayla girdiği yaklaşık 17 bin günlük anket ile antrenman yükü kayıtlarını içeriyor. Oyuncular verilerinin açık yayımlanmasına onay vermiş. Veri CC BY 4.0 lisansıyla, kaynak gösterildiği sürece herkesin kullanımına açık.
 
 ## Bu veriyle yapılmış çalışmalar
 
-Veri seti yayımlandığından beri üzerinde çeşitli çalışmalar yapıldı. Örneğin Long, Li ve Zhang (2026, *PLOS ONE*), oyuncunun ertesi gün hazırlık puanının düşüp düşmeyeceğini tahmin etmeye çalıştı. Liu ve Li (2026, *PLOS ONE*) antrenman yükündeki ani değişimlerin ağrı ve sakatlıkla ilişkisini inceledi. Başka araştırmacılar da sakatlık tahmini için farklı yapay zekâ yöntemleri denedi. Bu çalışmaların ortak noktası, anket puanlarını bir tahmin modelinin **girdisi** olarak kullanmaları; puanların doğru ve anlamlı olduğunu varsayıyorlar.
+Veri seti yayımlandığından beri üzerinde çeşitli çalışmalar yapıldı. Örneğin Long, Li ve Zhang (2026, *PLOS ONE*), oyuncunun ertesi gün hazırlık puanının düşüp düşmeyeceğini tahmin etmeye çalıştı. Liu ve Li (2026, *PLOS ONE*) oyuncu-içi yük sapmalarının ve yük–wellness etkileşimlerinin alt ekstremite ağrısıyla ilişkisini inceledi. Başka araştırmacılar da sakatlık tahmini için farklı yapay zekâ yöntemleri denedi. Bu çalışmaların çoğunun ortak noktası, anket puanlarını bir tahmin modelinin **girdisi** olarak kullanmaları; puanların ölçüm kalitesi (yanıt değişkenliği, eksik günlerin nedeni) genellikle ayrıca incelenmiyor. Ayrıntılı literatür taraması [`literatur_ve_ozgunluk.md`](literatur_ve_ozgunluk.md) dosyasındadır.
 
 ## Bu proje ne yapıyor?
 
-Bizim projemiz bir adım geriye gidip bu varsayımı sınıyor: **Bu puanlar gerçekte ne ölçüyor?**
+Bu proje bir adım geriye gidip puanların ölçüm kalitesini sınıyor: **Bu puanlar gerçekte ne ölçüyor?**
 
 - Oyuncular anketi günün durumuna göre mi dolduruyor, yoksa alışkanlıkla her gün benzer puanlar mı veriyor?
 - Anketin doldurulmadığı günler rastgele mi, yoksa belirli durumlarda mı artıyor?
@@ -26,7 +26,7 @@ Bizim projemiz bir adım geriye gidip bu varsayımı sınıyor: **Bu puanlar ger
 - **Kulüplerdeki performans analistleri ve antrenörler:** Hangi anket sorusunun gerçekten bilgi taşıdığını, hangisinin birçok oyuncuda neredeyse hiç değişmediğini görebilirler. Takım ortalamasına değil, oyuncunun kendi normaline bakmanın neden önemli olduğunu ve eksik anketlerin hangi durumlarda arttığını öğrenebilirler. Bir yapay zekâ ürününe karar verirken de sormaları gereken soruyu görürler: "Bu model basit bir ortalamadan daha mı iyi?"
 - **Spor bilimi araştırmacıları:** Wellness anketlerinin güvenilirliği konusunda uzun süredir dile getirilen kaygıları, açık bir veri setinde sayılarla ve herkesin tekrarlayabileceği biçimde gösteren bir örnek bulurlar.
 - **Veri bilimiyle uğraşanlar:** Bir modelin başarısının test yöntemine bağlı olarak nasıl olduğundan iyi görünebileceğini somut bir örnek üzerinden görürler.
-- **Veri setini hazırlayan ekip:** Belgelerde eksik ya da çelişkili kalan noktalar için (bazı ölçeklerin yönü, dinlenme günlerinin nasıl kaydedildiği gibi) bir sonraki sürümde işe yarayacak geri bildirim alır.
+- **Veri setini hazırlayan ekip:** Belgelerde eksik ya da çelişkili kalan noktalar için (ruh hali, kas ağrısı ve stres ölçeklerinin yönü, stres ölçeğinin aralığı, dinlenme günlerinin nasıl kaydedildiği gibi) bir sonraki sürümde işe yarayacak geri bildirim alır.
 
 ## Kaynaklar
 

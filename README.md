@@ -10,6 +10,7 @@
 - [x] Pipeline, 34 tests, known-answer checks on synthetic data with planted effects
 - [x] Day-1 Go/No-Go on the real archive (GO)
 - [x] Results on real data: [`docs/sonuclar.md`](docs/sonuclar.md), outputs in `results/real/`
+- [ ] S5 (does item-level response variability change forecast quality?): pre-registered as deviation D7 in [`analysis_plan.md`](analysis_plan.md); code and tests exist, **not yet run on the real data** (`wsa.cli s5` refuses to run on real data without `--approved`, to be set only after the owner approves D7)
 - [ ] Write-up
 
 Synthetic runs are smoke tests and are labelled as such on every figure.
@@ -33,7 +34,7 @@ SoccerMon subjective archive only (`subjective.zip`, 705.8 kB, Zenodo record 100
 
 ```bash
 pip install -e ".[dev]"
-pytest                                                      # 34 tests, ~50 s
+pytest                                                      # 34 tests, about 1–2 min
 
 # real data (needs network access to zenodo.org)
 python -m wsa.cli download --dest data
@@ -49,13 +50,15 @@ Or with make: `make test`, `make all` (download, Go/No-Go, analysis), `make synt
 
 Every run appends commit, data MD5, seed and metrics to `results/<run>/run_log.jsonl`, and every output folder is scanned for player identifiers before the run reports success.
 
+Note on the committed log: `results/real/run_log.jsonl` records the commit id `dc51695-dirty`, which refers to the project's earlier local development history and is not part of this repository (the log is append-only and was left unedited). Results can be regenerated from the code and the archive checked against the MD5 in `wsa/config.py`.
+
 ## Prior work and what is different
 
-See [`docs/prior_work.md`](docs/prior_work.md). In short: existing SoccerMon work predicts injuries or readiness. This project treats the questionnaire as a measurement instrument and reports what a validation choice does to a result, with persistence as the yardstick.
+See [`docs/prior_work.md`](docs/prior_work.md) for a short summary and [`docs/literatur_ve_ozgunluk.md`](docs/literatur_ve_ozgunluk.md) for the full literature review. In short: most existing SoccerMon work uses the wellness scores as inputs to injury, readiness or load prediction, and one study touches on item-level measurement properties as a side result. This project treats the questionnaire as a measurement instrument and reports what a validation choice does to a result, with persistence as the yardstick.
 
 ## License
 
 Third-party work and licence status of the projects consulted: [`THIRD_PARTY.md`](THIRD_PARTY.md).
 
 
-Code: MIT. Data: CC BY 4.0, © the SoccerMon authors; cite Midoglu et al. (2024), *Scientific Data* 11, 553.
+Code: MIT (see [`LICENSE`](LICENSE)). Data: CC BY 4.0, © the SoccerMon authors; cite Midoglu et al. (2024), *Scientific Data* 11, 553.

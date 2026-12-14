@@ -9,7 +9,7 @@
 
 ## 0. Beş cümlelik özet
 
-1. **Veri sağlam:** Dosya bütünlüğü, şema ve sayılar makaleyle tutarlı (50 oyuncu, 17.008 rapor günü). Stres maddesi makalede belirsizdi, veride 1–5 çıktı.
+1. **Veri sağlam:** Dosya bütünlüğü, şema ve sayılar makaleyle tutarlı (50 oyuncu, 17.008 rapor günü). Makale stres ölçeğini Tablo 1'de 1–10, ana metinde 1–5 olarak veriyor; veride 1–5 çıktı.
 2. **Anketin bilgi değeri maddeye göre çok değişiyor:** Stres maddesinde oyuncuların %31'i neredeyse hep aynı yanıtı veriyor; yorgunluk ve kas ağrısında bu oran %2–4.
 3. **Eksik veri sanıldığı yerden gelmiyor:** Yoğun antrenmandan sonra anketin daha az doldurulduğuna dair kanıt yok. Eksiklik, uygulamayı kullanmama dönemlerinin günlerce sürmesinden kaynaklanıyor. Bu süreçte veri setinde "dinlenme günü" ile "kayıt girilmemiş gün"ün ayırt edilemediği ortaya çıktı.
 4. **Oyuncular arası ilişkiler, oyuncu-içi ilişkilerden çok daha güçlü:** Örneğin yorgunluk ile kas ağrısı oyuncu ortalamaları düzeyinde r = 0,86, aynı oyuncunun günlük değişiminde r = 0,33.
@@ -26,7 +26,9 @@
 | Şema | Geçti: 7 wellness dosyasında oyuncu kümesi ve tarih dizini aynı |
 | Değer aralıkları | Tüm 1–5 maddeler 1–5, hazırlık 1–10, stres **1–5**; ölçek dışı veya ondalıklı değer yok. Uyku süresi 1–12 saat |
 | Sayılar | 50 oyuncu (27 + 23), 17.008 rapor günü (makale: 17.002) |
-| Ölçek yönü | Hazırlık belgeli (yüksek = daha hazır); diğer 1–5 maddeler belirsiz |
+| Ölçek yönü | Hazırlık belgeli (yüksek = daha hazır); diğer 1–5 maddeler belirsiz (kontrol anındaki durum; güncelleme için aşağıdaki not ve Bölüm 6) |
+
+*Güncelleme (14 Aralık 2026):* Veri seti makalesinin yayıncı sayfasındaki Şekil 2 (PmSys ekran görüntüleri) yorgunluk (1 = "çok yorgun", 5 = "çok dinç") ve uyku kalitesi (1 = "uykusuzluk", 5 = "mükemmel uyku") için de yönü doğrudan göstermektedir. Ruh hali, kas ağrısı ve stres ekranları şekilde yer almaz. Kontrol sonucu (GO) bu güncellemeden etkilenmez.
 
 **Karar: GO.** Stresin 1–5 olması, analizlerden önce plana Sapma D4 olarak işlendi.
 
@@ -115,7 +117,7 @@ Yorgunluk (0,285) ve hazırlık (0,340) değerleri, aynı veri setinde bağıms�
 
 **Yorum:** Oyuncular arası korelasyonların bu kadar yüksek olması, bazı oyuncuların tüm maddelere genel olarak yüksek, bazılarının düşük puan verdiği bir **yanıt stili** etkisine işaret ediyor. Sonuç olarak "uykusu kötü oyuncuların kas ağrısı da yüksek" gibi takım düzeyindeki bir gözlem (r = 0,71), "bir oyuncu kötü uyuduğu gün kas ağrısı da artar" (r = 0,12) şeklinde bireye uygulanamaz. Bu, ekolojik yanılgının somut bir örneği.
 
-**Ölçek yönü notu:** Hazırlık ile diğer tüm maddeler arasındaki oyuncu-içi korelasyonlar pozitif. Bu, 1–5 maddelerin hepsinin "yüksek = daha iyi" yönünde kodlanmış olmasıyla uyumlu (örneğin yorgunlukta 5 = "çok dinç"), ama plan gereği yön bu yolla çıkarılmıyor (Sapma D3). Yazarlardan teyit beklenecek.
+**Ölçek yönü notu:** Hazırlık ile diğer tüm maddeler arasındaki oyuncu-içi korelasyonlar pozitif. Bu, 1–5 maddelerin hepsinin "yüksek = daha iyi" yönünde kodlanmış olmasıyla uyumludur. Yorgunlukta 5 = "çok dinç" ve uyku kalitesinde 5 = "mükemmel uyku" olduğu veri seti makalesinin Şekil 2'sinde doğrudan görülür; kas ağrısı, ruh hali ve stres için birincil bir belge yoktur. Plan gereği yön bu korelasyonlardan çıkarılmaz (Sapma D3); kalan üç madde için yazarlardan teyit alınabilir.
 
 ---
 
@@ -157,7 +159,7 @@ Hedef tüm satırlar arasında karıştırıldığında ridge'in becerisi altı 
 
 ## 6. Sınırlılıklar
 
-- **Ölçek yönü:** Hazırlık dışındaki maddelerin yönü belgelenmemiş; bulgular yön gerektirmeyecek şekilde yazıldı.
+- **Ölçek yönü:** Hazırlık, yorgunluk ve uyku kalitesinin yönü veri seti makalesinin Şekil 2'sinden bilinir. Ruh hali, kas ağrısı ve stresin yönü birincil kaynakta belgelenmemiştir (kas ağrısı için yalnızca ikincil aktarım vardır); bulgular yön gerektirmeyecek şekilde yazıldı.
 - **Dinlenme ile kayıt yok ayrımı yapılamıyor** (Bölüm 3.2); S2'nin ön kayıtlı sonucu bu yüzden "yük" değil "kayıt girilmiş gün" etkisi olarak okunmalı.
 - **Maç günü bilgisi kullanılmadı** (kapsam dışı klasörde). Haftanın günü kontrolü bunun bir kısmını yakalıyor.
 - **Örneklem:** 2 takım, 49–50 oyuncu, 2 sezon. Bulgular başka kulüplere veya erkek futboluna doğrudan genellenemez.
@@ -202,9 +204,10 @@ Hiçbir çıktı oyuncu kimliği içermiyor; her çalıştırmanın sonunda otom
 
 ---
 
-## Ek not (11 Aralık 2026): literatür taraması sonrası atıf düzeltmesi
+## Ek not (11 ve 14 Aralık 2026): literatür taraması sonrası atıf düzeltmeleri
 
-- **Bölüm 3.2'deki sıfır yük bulgusu bizim keşfimiz değildir.** Veri setinde seans olmayan günlere yük olarak 0 yazıldığı ve bu yüzden dinlenme ile kayıt girilmemiş antrenmanın ayırt edilemediği, Liu ve Li (2026, *PLOS ONE* e0362663) tarafından ve `Clement0242/athlete-data-governance` deposunda daha önce belgelenmiştir. Bu projenin katkısı, bu sorunu hesaba katarak eksikliğin yük yoğunluğuyla değil kullanım kopukluklarıyla ilişkili olduğunu göstermektir.
-- **Ölçek yönü:** Liu ve Li (2026), veri seti makalesindeki PmSys ekran görüntüsüne dayanarak yorgunlukta yüksek puanın "daha dinç", Jarmann (2023) tezine dayanarak kas ağrısında 5'in "harika hissediyorum" olduğunu aktarıyor. Bu, Bölüm 4.2'deki gözlemle (tüm maddelerin hazırlıkla pozitif ilişkili olması) tutarlı. Ruh hali, uyku kalitesi ve stresin yönü hâlâ belgelenmemiş.
-- **H3 bağlamı:** Aynı ekibin aynı verideki hazırlık tahmini çalışması (Kulakou ve ark. 2022) en iyi MSE'yi ≈ 1,19 olarak raporluyor. Bu, veri seti makalesindeki ≈ 0,7'den farklı ve bizim en iyi modelimizin 0,90–1,07 aralığına daha yakın. Kurulumlar farklı olduğundan bu yalnızca bağlamdır.
+- **Sıfır yük bulgusunun önceliği.** Bölüm 3.2'deki bulgu, yani veri setinde seans olmayan günlere yük olarak 0 yazıldığı ve bu yüzden dinlenme ile kayıt girilmemiş antrenmanın ayırt edilemediği, bu projeden önce Liu ve Li (2026, *PLOS ONE* e0362663) tarafından ve `Clement0242/athlete-data-governance` deposunda belgelenmiştir. Bu projenin katkısı, sorunu hesaba katarak eksikliğin yük yoğunluğuyla değil kullanım kopukluklarıyla ilişkili olduğunu göstermesidir.
+- **Ölçek yönü.** Liu ve Li (2026), veri seti makalesindeki PmSys ekran görüntüsüne dayanarak yorgunlukta yüksek puanın "daha dinç", Jarmann (2023) tezine dayanarak kas ağrısında 5'in "harika hissediyorum" olduğunu aktarır. Şekil 2 (14 Aralık 2026'da doğrudan incelendi) hazırlık, yorgunluk ve uyku kalitesi için yönü doğrular; ruh hali, kas ağrısı ve stres ekranları şekilde yer almaz. Bu, Bölüm 4.2'deki gözlemle (tüm maddelerin hazırlıkla pozitif ilişkili olması) tutarlıdır.
+- **H3 bağlamı.** Aynı ekibin aynı verideki hazırlık tahmini çalışması (Kulakou ve ark. 2022) en iyi MSE'yi ≈ 1,19 olarak raporlar. Bu değer, veri seti makalesindeki ≈ 0,7'den farklıdır ve bu projedeki en iyi modelin 0,90–1,07 aralığına daha yakındır. Kurulumlar farklı olduğundan bu yalnızca bağlamdır.
+- **Ek çalışma (14 Aralık 2026).** Atıf taramasında bulunan "Limited prediction of self-rated performance in elite female footballers" (2026) çalışması, ruh hali ve stres maddelerinde sınırlı dağılım gözlemlemiştir; bu, Bölüm 2'deki bulguyla (stres ve ruh hali en az değişen maddeler) yönce tutarlıdır. Çalışma farklı bir hedef ve örneklemle (maç öncesi kayıtlar) yürütüldüğünden sayısal olarak karşılaştırılmamıştır.
 - Ayrıntılı karşılaştırma: `docs/literatur_ve_ozgunluk.md`.
