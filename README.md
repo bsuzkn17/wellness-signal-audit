@@ -55,7 +55,7 @@ Tested with Python 3.13, numpy 2.5, pandas 3.0, scikit-learn 1.9, statsmodels 0.
 
 The analysis commands (`run`, `s2-exploratory`, `s5`) append the commit, data MD5, seed and metrics to `<output folder>/run_log.jsonl` and scan their output folder for player identifiers before reporting success; `gonogo` writes its own report.
 
-Note on the committed log: `results/real/run_log.jsonl` is append-only. Its first ten entries (11 December 2026) record the commit hash `dc51695-dirty` from the project's earlier local development history, which is not public, and keep their original Turkish labels; nothing in this repository can verify them. All outputs were later regenerated in this repository, with numerical results identical to those entries. Entries from 14 December 2026 marked `-dirty` were written while output files under `results/` were uncommitted; the dirty check now ignores `results/`. The archive can be checked against the MD5 in `src/wsa/config.py`.
+Note on the committed log: `results/real/run_log.jsonl` is append-only. Its first ten entries (11 December 2026) record the commit hash `dc51695-dirty` from the project's earlier local development history, which is not public, and keep their original Turkish labels; nothing in this repository can verify them. All outputs were later regenerated in this repository, with numerical results identical to those entries; the latest entries record commit `d48b432`. Earlier entries from 14 December 2026 marked `-dirty` were written while output files under `results/` were uncommitted; the dirty check now ignores `results/`. The archive can be checked against the MD5 in `src/wsa/config.py`.
 
 ## Prior work and what is different
 

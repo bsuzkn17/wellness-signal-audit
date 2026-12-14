@@ -11,21 +11,21 @@
     "prev_positive_load": 0.8843721128562291
   },
   "report_rate_by_prev_zero_and_prev_reported": {
-    "zero=False,prev_rep=False": {
-      "rate": 0.617,
-      "n": 1627
-    },
     "zero=False,prev_rep=True": {
       "rate": 0.882,
       "n": 12444
     },
-    "zero=True,prev_rep=False": {
-      "rate": 0.205,
-      "n": 6368
-    },
     "zero=True,prev_rep=True": {
       "rate": 0.813,
       "n": 4514
+    },
+    "zero=False,prev_rep=False": {
+      "rate": 0.617,
+      "n": 1627
+    },
+    "zero=True,prev_rep=False": {
+      "rate": 0.205,
+      "n": 6368
     }
   }
 }

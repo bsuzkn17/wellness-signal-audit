@@ -148,10 +148,10 @@
     "glmm_sensitivity": {
       "n_player_days": 25003,
       "n_players": 50,
-      "coef_load_within": 0.24948272772954425,
+      "coef_load_within": 0.2494827273641438,
       "approx_ci95": [
-        0.23857015151955965,
-        0.2603953039395288
+        0.2385701510573181,
+        0.2603953036709695
       ],
       "method": "BinomialBayesMixedGLM.fit_vb (approximate)"
     }

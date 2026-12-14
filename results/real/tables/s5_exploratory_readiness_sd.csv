@@ -1,0 +1,4 @@
+group,median_readiness_sd,spearman_entropy_vs_readiness_sd
+low,0.88,0.53
+mid,1.04,0.53
+high,1.38,0.53

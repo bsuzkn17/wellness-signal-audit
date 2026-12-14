@@ -1,7 +1,7 @@
 # Results: what does "I'm tired" measure?
 
 **Data:** SoccerMon subjective archive (`subjective.zip`, MD5 `a3e86aeca611f77c9331a535eae00bf7`), CC BY 4.0
-**Dates:** S1–S4 first run on 11 December 2026 (self-reported; the earlier history is not public); all outputs regenerated in this repository on 14 December 2026 with identical numbers; S5 run on 14 December 2026.
+**Dates:** S1–S4 first run on 11 December 2026 (self-reported; the earlier history is not public); all outputs regenerated in this repository on 14 December 2026 (latest at commit `d48b432`) with identical numbers; S5 run on 14 December 2026.
 **Scope:** Analyses pre-specified in [`analysis_plan.md`](../analysis_plan.md) (S1–S4; S5 specified in D7 after S1–S4 had been seen but before it was run) and clearly labelled exploratory analyses (D5). "Pre-specified" means written and dated by the author before the analysis was run; the plan was not filed with an external registry.
 **Reproduction:** see the README. Repeated runs produced identical numbers.
 
@@ -172,7 +172,7 @@ D1 also specified a positive control for this test under V1: a leaky player-mean
 
 ## 6. S5 — Does response variability change forecast skill? (pre-specified, D7)
 
-S5 was conceived after the S1–S4 results had been seen; it was then specified in deviation D7 before it was run, approved by the project owner as written (D11) and run once at commit `43a10a6`.
+S5 was conceived after the S1–S4 results had been seen; it was then specified in deviation D7 before it was run, approved by the project owner as written (D11) and first run at commit `43a10a6`. The outputs were later regenerated at commit `d48b432` with identical numbers (rounded group ranges and an exploratory table added).
 
 **Primary comparison (pre-specified):** skill of gradient boosting over the 7-day mean, low-variability group minus high-variability group: **−0.070** [−0.224, 0.023] under V4 and **−0.070** [−0.240, 0.042] under V5. **The intervals include zero, so the pre-specified comparison is inconclusive.**
 
