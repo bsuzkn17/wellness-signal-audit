@@ -1,0 +1,5 @@
+prev_zero_load,prev_reported,report_rate,n
+False,True,0.8821922211507554,12444
+True,True,0.8130261408949934,4514
+False,False,0.6170866625691457,1627
+True,False,0.20508793969849246,6368

@@ -1,0 +1,10 @@
+# data never goes into git (AGENTS.md rule 1)
+data/
+*.zip
+# python
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.venv/
+# synthetic results are local smoke tests, not findings
+results/synthetic/

@@ -1,0 +1,25 @@
+{
+  "note": "EXPLORATORY, not pre-registered (analysis_plan.md D5)",
+  "training_days_only_log_load": {
+    "coef": -0.024978163475388792,
+    "ci95": [
+      -0.10919736733300127,
+      0.05924104038222368
+    ],
+    "odds_ratio": 0.9753312096397623,
+    "n_players": 49,
+    "n_player_days": 14018,
+    "report_rate": 0.8509773148808675
+  },
+  "rest_prev_indicator": {
+    "coef": -1.5334837381387103,
+    "ci95": [
+      -1.7765180246406262,
+      -1.2904494516367944
+    ],
+    "odds_ratio": 0.21578262621399324,
+    "n_players": 50,
+    "n_player_days": 24953,
+    "report_rate": 0.6795976435699115
+  }
+}

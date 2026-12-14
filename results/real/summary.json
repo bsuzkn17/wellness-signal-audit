@@ -1,0 +1,207 @@
+{
+  "source": "soccermon",
+  "S1": {
+    "players_total": 50,
+    "players_eligible": 49,
+    "min_reports": 30,
+    "items": {
+      "fatigue": {
+        "players": 49,
+        "median_coverage": 0.738255033557047,
+        "median_within_sd": 0.5259250707639046,
+        "median_mode_share": 0.6875,
+        "share_within_sd_lt_0.25": 0.04081632653061224,
+        "share_within_sd_lt_0.1": 0.0,
+        "share_within_sd_lt_0.35": 0.1836734693877551,
+        "share_within_sd_lt_0.5": 0.3673469387755102,
+        "median_norm_entropy": 0.45763071314118786,
+        "median_scale_used": 0.8,
+        "out_of_range_total": 0,
+        "non_integer_total": 0,
+        "median_longest_run": 19.0
+      },
+      "mood": {
+        "players": 49,
+        "median_coverage": 0.738255033557047,
+        "median_within_sd": 0.44500450096357796,
+        "median_mode_share": 0.7857142857142857,
+        "share_within_sd_lt_0.25": 0.12244897959183673,
+        "share_within_sd_lt_0.1": 0.04081632653061224,
+        "share_within_sd_lt_0.35": 0.30612244897959184,
+        "share_within_sd_lt_0.5": 0.5918367346938775,
+        "median_norm_entropy": 0.3703381001309543,
+        "median_scale_used": 0.8,
+        "out_of_range_total": 0,
+        "non_integer_total": 0,
+        "median_longest_run": 37.0
+      },
+      "readiness": {
+        "players": 49,
+        "median_coverage": 0.738255033557047,
+        "median_within_sd": 1.070895085395784,
+        "median_mode_share": 0.4548022598870056,
+        "median_norm_entropy": 0.6018448704099202,
+        "median_scale_used": 0.8,
+        "out_of_range_total": 0,
+        "non_integer_total": 0,
+        "median_longest_run": 9.0
+      },
+      "sleep_duration": {
+        "players": 49,
+        "median_coverage": 0.738255033557047,
+        "median_within_sd": 0.8844789384494557,
+        "median_mode_share": 0.3706293706293706,
+        "median_norm_entropy": NaN,
+        "median_scale_used": NaN,
+        "out_of_range_total": 0,
+        "non_integer_total": 0,
+        "median_longest_run": NaN
+      },
+      "sleep_quality": {
+        "players": 49,
+        "median_coverage": 0.738255033557047,
+        "median_within_sd": 0.6171360084933913,
+        "median_mode_share": 0.6299435028248588,
+        "share_within_sd_lt_0.25": 0.02040816326530612,
+        "share_within_sd_lt_0.1": 0.0,
+        "share_within_sd_lt_0.35": 0.08163265306122448,
+        "share_within_sd_lt_0.5": 0.32653061224489793,
+        "median_norm_entropy": 0.5452718508586016,
+        "median_scale_used": 0.8,
+        "out_of_range_total": 0,
+        "non_integer_total": 0,
+        "median_longest_run": 19.0
+      },
+      "soreness": {
+        "players": 49,
+        "median_coverage": 0.738255033557047,
+        "median_within_sd": 0.5662895930994234,
+        "median_mode_share": 0.5945945945945946,
+        "share_within_sd_lt_0.25": 0.02040816326530612,
+        "share_within_sd_lt_0.1": 0.0,
+        "share_within_sd_lt_0.35": 0.04081632653061224,
+        "share_within_sd_lt_0.5": 0.20408163265306123,
+        "median_norm_entropy": 0.48666328569989065,
+        "median_scale_used": 0.8,
+        "out_of_range_total": 0,
+        "non_integer_total": 0,
+        "median_longest_run": 18.0
+      },
+      "stress": {
+        "players": 49,
+        "median_coverage": 0.738255033557047,
+        "median_within_sd": 0.44206621134312857,
+        "median_mode_share": 0.8114754098360656,
+        "share_within_sd_lt_0.25": 0.30612244897959184,
+        "share_within_sd_lt_0.1": 0.08163265306122448,
+        "share_within_sd_lt_0.35": 0.40816326530612246,
+        "share_within_sd_lt_0.5": 0.6122448979591837,
+        "median_norm_entropy": 0.33538048748318916,
+        "median_scale_used": 0.6,
+        "out_of_range_total": 0,
+        "non_integer_total": 0,
+        "median_longest_run": 50.0
+      }
+    },
+    "median_straight_share": 0.2248062015503876,
+    "players_straight_over_50pct": 8,
+    "median_copy_share": 0.167420814479638,
+    "players_copy_over_50pct": 7
+  },
+  "S2": {
+    "n_player_days": 25003,
+    "n_players": 50,
+    "report_rate": 0.6802383713954325,
+    "coef_log_load_prev": 0.24893209956835183,
+    "ci95": [
+      0.20867174305104244,
+      0.2891924560856612
+    ],
+    "odds_ratio_per_unit": 1.2826549372890266,
+    "p_value": 8.421568182775254e-34,
+    "exploratory_engagement": [
+      {
+        "prev_zero_load": false,
+        "prev_reported": true,
+        "report_rate": 0.8821922211507554,
+        "n": 12444
+      },
+      {
+        "prev_zero_load": true,
+        "prev_reported": true,
+        "report_rate": 0.8130261408949934,
+        "n": 4514
+      },
+      {
+        "prev_zero_load": false,
+        "prev_reported": false,
+        "report_rate": 0.6170866625691457,
+        "n": 1627
+      },
+      {
+        "prev_zero_load": true,
+        "prev_reported": false,
+        "report_rate": 0.20508793969849246,
+        "n": 6368
+      }
+    ],
+    "glmm_sensitivity": {
+      "n_player_days": 25003,
+      "n_players": 50,
+      "coef_load_within": 0.2494827273496325,
+      "approx_ci95": [
+        0.23857015105925902,
+        0.26039530364000596
+      ],
+      "method": "BinomialBayesMixedGLM.fit_vb (approximate)"
+    }
+  },
+  "S3": {
+    "icc": [
+      {
+        "item": "fatigue",
+        "icc1": 0.28547147458244443
+      },
+      {
+        "item": "mood",
+        "icc1": 0.41754988398139137
+      },
+      {
+        "item": "readiness",
+        "icc1": 0.33967238716134707
+      },
+      {
+        "item": "sleep_quality",
+        "icc1": 0.25577038101271254
+      },
+      {
+        "item": "soreness",
+        "icc1": 0.3332921068792957
+      },
+      {
+        "item": "stress",
+        "icc1": 0.39269362935992885
+      },
+      {
+        "item": "sleep_duration",
+        "icc1": 0.16532314103285262
+      }
+    ],
+    "mixed_model": {
+      "outcome": "readiness",
+      "predictor": "fatigue",
+      "n_obs": 16960,
+      "n_players": 49,
+      "beta_within": 1.0278039530102168,
+      "beta_within_ci95": [
+        0.9974274671408307,
+        1.0581804388796028
+      ],
+      "beta_between": 1.3786730862294623,
+      "beta_between_ci95": [
+        0.8222828480130782,
+        1.9350633244458464
+      ]
+    }
+  }
+}
