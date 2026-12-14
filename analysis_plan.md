@@ -209,3 +209,10 @@ Bu bölümdeki her şey **keşifseldir, ön kayıtlı değildir** ve sonuçlar g
 - **Hâlâ belgesiz:** ruh hali ve stres için şekilde ekran yoktur; kas ağrısı için yalnızca ikincil aktarım (Jarmann 2023, Liu ve Li 2026 üzerinden) vardır. Bu üç madde için yön içeren cümle yazılmaz (Go/No-Go madde 6 ilkesi geçerlidir).
 - **Stres ölçeği:** Tablo 1'de stres 1–10, ana metinde kalan maddeler 1–5 olarak geçer; bu çelişki D4'teki gözlemle (veride 1–5) birlikte okunmalıdır.
 - Bu not yalnızca belgeleme içindir; hiçbir analiz kararını değiştirmez.
+
+### D9 — Bilgi notu: ölçek yönü, ikincil kaynakla tamamlandı (14 Aralık 2026, sonuçlardan sonra)
+
+- Plan, kod ve sonuçlar değişmedi. Jarmann (2023) tezinin tam metni incelendi. Tablo 2.1 (Wiik ve ark. 2019'a dayanarak) beş 1–5 maddenin ölçek uçlarını verir: yorgunluk 1 = "çok yorgun", 5 = "çok dinç"; kas ağrısı 1 = "çok ağrılı", 5 = "harika hissediyorum"; uyku kalitesi 1 = "uykusuzluk", 5 = "çok dinlendirici uyku"; ruh hali 1 = "çok kötü ruh hali", 5 = "çok iyi ruh hali"; stres 1 = "çok stresli", 5 = "çok rahat".
+- Bu, D8'deki "hâlâ belgesiz" listesini daraltır: ruh hali, kas ağrısı ve stres için yön artık ikincil bir kaynaktan bilinir (birincil kaynakta bu üç madde için ekran yoktur). **Stres maddesinde yüksek puan daha az stres anlamına gelir.**
+- Yön gerektiren yorumlarda bu madde ikincil kaynak olarak anılmalıdır. Tüm 1–5 maddelerin hazırlıkla pozitif ilişkili olması bu yönlerle tutarlıdır; yön, plan gereği, bu korelasyonlardan çıkarılmamıştır.
+- Bu not yalnızca belgeleme içindir; hiçbir analiz kararını değiştirmez.

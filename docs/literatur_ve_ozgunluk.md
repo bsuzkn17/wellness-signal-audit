@@ -32,11 +32,11 @@
 
 | Çalışma | İçerik | Not |
 |---|---|---|
-| Wiik ve ark. (OsloMet, konferans) | PmSys verisiyle LSTM kullanarak hazırlıkta "zirve" günlerinin tahmini | SoccerMon öncesi PmSys verisi |
+| Wiik ve ark. (2019, CBMI) | PmSys verisiyle LSTM kullanarak hazırlıkta "zirve" günlerinin tahmini | SoccerMon öncesi PmSys verisi |
 | Ragab (2022), OsloMet yüksek lisans tezi | LSTM ile hazırlık tahmini; tek değişkenli, çok adımlı çerçeve | Veri seti makalesindeki deneyin kaynağı |
 | Kulakou, Ragab, Midoglu ve ark. (2022), *Engineering Proceedings* 18(1):37 | 13 zaman serisi modeliyle hazırlık tahmini; tek değişkenli model çok değişkenliden iyi; en iyi MSE ≈ 1,19; takımla eğitim genelde bireysel eğitimden iyi | Bölme yöntemi belirtilmemiş; naif baz model yok |
 | Hoel (2023), UiO yüksek lisans tezi | GPS verisinden özellik çıkarma ve görselleştirme | GPS odaklı |
-| Jarmann (2023), UiO yüksek lisans tezi | Sağkalım analiziyle sakatlık risk faktörleri | Kas ağrısı ölçeğinin uç değerlerini belgeler (1 = "çok ağrılı", 5 = "harika hissediyorum"; Liu ve Li 2026'nın aktarımıyla) |
+| Jarmann (2023), UiO yüksek lisans tezi | Sağkalım analiziyle sakatlık risk faktörleri (öz-bildirilen yük ve wellness verisi, kadın takımları) | Beş 1–5 wellness maddesinin ölçek uçlarını tablolaştırır (Tablo 2.1, Wiik ve ark. 2019'a dayanarak). Eksik wellness değerlerini ölçek dışı bir değer olan 0 ile doldurur ve bunun yapay olarak düşük değerler yaratabileceğini sınırlılık olarak belirtir; eksikliğin nedenini test etmez |
 
 ### 3.2 Sakatlık tahmini
 
@@ -106,14 +106,14 @@ Aşağıdaki unsurlar bu çalışmanın özgün katkısı olarak sunulmamaktadı
 | Eksiklik göstergelerinin model girdisi olarak kullanılması | Mu ve ark. (2026) |
 | SoccerMon'da ön kayıtlı analiz | Liu ve Li (2026, OSF); `varunrout` |
 | Hazırlık, yorgunluk ve uyku kalitesinin ölçek yönü | Veri seti makalesi, Şekil 2 (doğrudan ekran görüntülerinden) |
-| Kas ağrısının ölçek yönü | Jarmann (2023) tezi; bu çalışmada yalnızca Liu ve Li (2026)'nın aktarımıyla bilinmektedir |
+| Beş 1–5 maddenin (yorgunluk, kas ağrısı, uyku kalitesi, ruh hali, stres) ölçek yönü ve uçları | Jarmann (2023), Tablo 2.1 (Wiik ve ark. 2019'a dayanarak); Liu ve Li (2026) kas ağrısı için aynı uçları aktarır |
 
 ### 4.2 Taranan kaynaklarda bulunmayan unsurlar
 
 | Katkı | Gerekçe |
 |---|---|
 | **Madde ve oyuncu düzeyinde ölçüm kalitesi:** oyuncu-içi SS, normalize entropi, en sık yanıt payı, düz çizgi günleri, kopya günler, aynı değerin en uzun serisi | Taranan çalışmalarda wellness yanıtlarının bilgi değeri sistematik biçimde ölçülmemiştir. Liu ve Li (2026) ile Long ve ark. (2026) bunu yapmadıklarını kendileri raporlamaktadır; "Limited prediction" (2026) ise yalnızca ruh hali ve stres için sınırlı dağılım gözlemlemekte ve nedenini ayırt edememektedir. Bulgu: stres maddesinde oyuncuların %31'i neredeyse sabit yanıt verirken yorgunlukta bu oran %4'tür; stresin en az bilgi taşıyan madde olması, "Limited prediction"ın gözlemiyle tutarlıdır |
-| **Eksikliğin mekanizmasına yönelik test:** yük yoğunluğu ile ertesi gün yanıt verme arasında ilişki yok; eksiklik, uygulama kullanımındaki kopuklukların sürmesiyle açıklanıyor (%88'e karşı %21) | Long ve ark. (2026) mekanizmanın belirlenemediğini, Liu ve Li (2026) ise bunu test etmediklerini belirtmektedir. "Limited prediction" (2026) tam vaka analizi kullanıp mekanizmayı incelemediğini, Mu ve ark. (2026) ise eksiklik göstergelerini test etmeden girdi yaptığını göstermektedir. Sıfır yük sorununun kendisi bilinmektedir; bu çalışmanın katkısı, sorunu hesaba katarak eksikliğin neye bağlı olduğunu göstermektir |
+| **Eksikliğin mekanizmasına yönelik test:** yük yoğunluğu ile ertesi gün yanıt verme arasında ilişki yok; eksiklik, uygulama kullanımındaki kopuklukların sürmesiyle açıklanıyor (%88'e karşı %21) | Long ve ark. (2026) mekanizmanın belirlenemediğini, Liu ve Li (2026) ise bunu test etmediklerini belirtmektedir. "Limited prediction" (2026) tam vaka analizi kullanıp mekanizmayı incelemediğini, Mu ve ark. (2026) ise eksiklik göstergelerini test etmeden girdi yaptığını göstermektedir. Jarmann (2023) eksikliğin olası nedenlerini (sezon süresi, takım değişikliği, günlük raporlamanın yorucu olması, yalnızca antrenman ve maç günlerinde raporlama) varsayım olarak sıralar, ancak test etmez. Sıfır yük sorununun kendisi bilinmektedir; bu çalışmanın katkısı, sorunu hesaba katarak eksikliğin neye bağlı olduğunu göstermektir |
 | **21 madde çiftinin iki düzeyli korelasyonu:** oyuncular arası ilişkiler oyuncu-içi ilişkilerden belirgin biçimde güçlü (örn. yorgunluk–kas ağrısı için 0,86'ya karşı 0,33); yanıt stili ve ekolojik yanılgı | Veri seti makalesi tek düzeyli bir korelasyon matrisi sunar. "Limited prediction" (2026) varyansı ICC ile ayrıştırır, ancak maddeler arası ilişkileri iki düzeyde ayrı ayrı tahmin etmez; taranan diğer çalışmalar iki düzeyi ayırmaz |
 | **Doğrulama merdiveni:** aynı modelin rastgele, kronolojik, ileri zincirleme, oyuncu dışarıda ve takım dışarıda doğrulamayla yan yana değerlendirilmesi; dünkü değer ve 7 günlük ortalama bazlarıyla kıyas | Uygun doğrulamayı kullanan çalışmalar vardır; ancak rastgele bölmeyle karşılaştırma ve naif bazlarla kıyas birlikte yapılmamıştır. Bulgu: ridge regresyon 7 günlük ortalamadan anlamlı biçimde iyi değildir |
 | **Pozitif kontrol:** bilerek eklenen bir sızıntının rastgele bölmede görünmemesi, oyuncu dışarıda bırakıldığında ise beceriyi 2,6 kat şişirmesi | Bu veriyle böyle bir gösterim taranan kaynaklarda bulunmamıştır |
@@ -139,13 +139,14 @@ Aşağıdaki unsurlar bu çalışmanın özgün katkısı olarak sunulmamaktadı
 |---|---|
 | Birincil kaynaktan ayrıntılı | Midoglu ve ark. (2024); "Limited prediction" (2026); Mu ve ark. (2026) |
 | Kendi sayfasından (özet ve temel bulgular düzeyinde) | Liu ve Li (2026); Long ve ark. (2026); Catterall ve ark. (2026); Chatzidimitriou ve Tserpes (2026); Lee (2026); Sahdra ve ark. (2026); Kulakou ve ark. (2022); SoccerGuard (2024) |
-| Yalnızca özet veya tanıtım metni | Jarmann (2023); Wiik ve ark.; Hoel (2023) |
+| Birincil kaynaktan, ilgili bölümler (ölçek tablosu, eksik veri bölümleri, anahtar sözcük taraması) | Jarmann (2023) |
+| Yalnızca özet veya tanıtım metni | Wiik ve ark. (2019); Hoel (2023) |
 
 ### 5.3 Sınırlılıklar
 
-- **Ölçek yönü.** Hazırlık, yorgunluk ve uyku kalitesinin yönü birincil kaynaktan (Şekil 2) doğrulanmıştır. Ruh hali, kas ağrısı ve stres ekranları şekilde yer almadığından bu üç maddenin yönü için birincil bir belge bulunamamıştır; kas ağrısının uç değerleri Jarmann (2023) tezine, o da bu çalışmada yalnızca Liu ve Li (2026)'nın aktarımına dayanmaktadır. Bu nedenle yönün gerektirdiği yorumlardan kaçınılmıştır.
-- **Jarmann (2023).** Tezin tam metni açık erişimlidir (105 sayfa); ancak bu çalışmada metne makine okumasıyla ulaşılamadığından kas ağrısı ölçeği ve eksik veri bölümleri doğrudan incelenmemiştir.
-- **Wiik ve ark. ile Hoel (2023).** Özetlerine göre biri SoccerMon öncesi PmSys verisine, diğeri GPS verisine odaklanmaktadır; wellness puanlarının ölçüm özellikleriyle ilgili olmadıkları için tam metinleri okunmamıştır.
+- **Ölçek yönü.** Hazırlık, yorgunluk ve uyku kalitesinin yönü veri seti makalesinin Şekil 2'sinden doğrulanmıştır. Beş 1–5 maddenin tümü için yön ve ölçek uçları Jarmann (2023) Tablo 2.1'de verilir; bu tablo Wiik ve ark. (2019)'a dayanır ve Wiik ve ark.'nın tam metni okunmamıştır. Ruh hali, kas ağrısı ve stres ekranları Şekil 2'de bulunmadığından bu üç maddenin yönü ikincil bir tabloya dayanır. Stres maddesinde yüksek puan *daha az stres* anlamına gelir (1 = "çok stresli", 5 = "çok rahat"); bu, madde adından beklenenin tersidir ve yorumlarda dikkate alınmalıdır.
+- **Jarmann (2023).** Tezin tam metnine erişilmiş; ölçek tablosu (Tablo 2.1) ve eksik veri bölümleri (4.1.2 ve 5.4.2) incelenmiştir. Sağkalım analizi ve sakatlık sonuçları bu çalışmanın konusu dışında olduğundan ayrıntılı okunmamıştır.
+- **Wiik ve ark. (2019) ile Hoel (2023).** Wiik ve ark. SoccerMon öncesi PmSys verisini kullanır ve Jarmann'ın ölçek tablosunun kaynağıdır; yalnızca özeti okunmuştur, dolayısıyla tablo ikincil aktarımla bilinir. Hoel (2023) GPS verisine odaklandığı ve wellness puanlarının ölçüm özellikleriyle ilgili görünmediği için tam metni okunmamıştır.
 - **Atıf kapsamı.** Atıf taraması tek bir dizinle yapılmıştır (veri seti makalesinin yayıncı sayfası 25 atıf göstermektedir). Makaleye değil yalnızca Zenodo veri kaydına atıf yapan çalışmalar, Google Scholar veya Scopus taranmadığı için kapsam dışı kalmış olabilir; özellikle konferans bildirileri ve tezlerde atlanmış çalışmalar olabilir.
 - **MSE karşılaştırması.** Veri seti makalesindeki MSE (≈ 0,7) ile Kulakou ve ark. (2022)'deki en iyi MSE (≈ 1,19) birbirinden farklıdır. Bu çalışmanın en iyi modeli 0,90–1,07 aralığındadır. Kurulumlar farklı olduğundan bu değerler yalnızca bağlam olarak sunulmuştur.
 
@@ -158,7 +159,8 @@ Aşağıdaki unsurlar bu çalışmanın özgün katkısı olarak sunulmamaktadı
 - Mu ve ark. (2026), *BMC Sports Science, Medicine and Rehabilitation* 18:602. https://doi.org/10.1186/s13102-026-02020-0
 - Kulakou ve ark. (2022), *Engineering Proceedings*. https://mdpi.com/2673-4591/18/1/37
 - Ragab (2022), OsloMet tezi. https://oda.oslomet.no/oda-xmlui/handle/11250/3017375
-- Wiik ve ark., OsloMet. https://oda.oslomet.no/oda-xmlui/handle/10642/8299
+- Wiik ve ark. (2019), "Predicting peak readiness-to-train of soccer players using long short-term memory recurrent neural networks", CBMI 2019. https://doi.org/10.1109/CBMI.2019.8877406 (OsloMet kaydı: https://oda.oslomet.no/oda-xmlui/handle/10642/8299)
+- Jarmann (2023), "Identifying Injury Risk Factors for Elite Soccer Teams Using Survival Analysis", UiO yüksek lisans tezi. https://hdl.handle.net/10852/103907
 - Hoel (2023), UiO tezi. https://home.simula.no/~paalh/students/LarsHoel-UiO.2023.pdf
 - SoccerGuard, arXiv 2411.08901. https://arxiv.org/pdf/2411.08901
 - Catterall, Midoglu, Lynch (2026), arXiv 2601.19479. https://arxiv.org/abs/2601.19479

@@ -26,7 +26,7 @@ Bu proje bir adım geriye gidip puanların ölçüm kalitesini sınıyor: **Bu p
 - **Kulüplerdeki performans analistleri ve antrenörler:** Hangi anket sorusunun gerçekten bilgi taşıdığını, hangisinin birçok oyuncuda neredeyse hiç değişmediğini görebilirler. Takım ortalamasına değil, oyuncunun kendi normaline bakmanın neden önemli olduğunu ve eksik anketlerin hangi durumlarda arttığını öğrenebilirler. Bir yapay zekâ ürününe karar verirken de sormaları gereken soruyu görürler: "Bu model basit bir ortalamadan daha mı iyi?"
 - **Spor bilimi araştırmacıları:** Wellness anketlerinin güvenilirliği konusunda uzun süredir dile getirilen kaygıları, açık bir veri setinde sayılarla ve herkesin tekrarlayabileceği biçimde gösteren bir örnek bulurlar.
 - **Veri bilimiyle uğraşanlar:** Bir modelin başarısının test yöntemine bağlı olarak nasıl olduğundan iyi görünebileceğini somut bir örnek üzerinden görürler.
-- **Veri setini hazırlayan ekip:** Belgelerde eksik ya da çelişkili kalan noktalar için (ruh hali, kas ağrısı ve stres ölçeklerinin yönü, stres ölçeğinin aralığı, dinlenme günlerinin nasıl kaydedildiği gibi) bir sonraki sürümde işe yarayacak geri bildirim alır.
+- **Veri setini hazırlayan ekip:** Belgelerde eksik ya da çelişkili kalan noktalar için (ölçek yönünün yalnızca ekran görüntülerinde ve ikincil kaynaklarda bulunması, stres ölçeğinin aralığı, dinlenme günlerinin nasıl kaydedildiği gibi) bir sonraki sürümde işe yarayacak geri bildirim alır.
 
 ## Kaynaklar
 
