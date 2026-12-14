@@ -1,6 +1,6 @@
 # SoccerMon Üzerine Yapılmış Çalışmalar ve Bu Projenin Farkı
 
-**Tarih:** 11 Aralık 2026
+
 **Kapsam:** Veri setinin kendi makalesi, SoccerMon'u kullanan hakemli makaleler, ön baskılar (arXiv), tezler ve açık GitHub projeleri. Her çalışma mümkün olduğunca kendi sayfasından okundu; okunamayanlar belirtildi.
 
 ---
