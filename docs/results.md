@@ -2,7 +2,7 @@
 
 **Data:** SoccerMon subjective archive (`subjective.zip`, MD5 `a3e86aeca611f77c9331a535eae00bf7`), CC BY 4.0
 **Date of analysis:** 11 December 2026 (outputs regenerated on 14 December 2026 from commit `7eca1ec`, with identical numbers)
-**Scope:** Pre-registered analyses (S1–S4) and clearly labelled exploratory analyses carried out after the results were seen (D5)
+**Scope:** Pre-registered analyses (S1–S4; S5 specified in D7 before it was run) and clearly labelled exploratory analyses carried out after the results were seen (D5)
 **Reproduction:** `make all` (or the commands in the README). Repeated runs produced identical numbers.
 
 ---
@@ -14,6 +14,7 @@
 3. **Missing reports are not explained by training load.** There is no evidence that players skip the questionnaire after heavy training. In an exploratory analysis (D5), missingness is concentrated in periods when the app is not used at all. The analysis also showed that the dataset does not distinguish a rest day from a day with nothing logged.
 4. **Between-player associations are much stronger than within-player ones.** Fatigue and soreness, for example, correlate at r = 0.86 across player means but at r = 0.33 within a player from day to day.
 5. **In readiness forecasting, the optimism created by a random split is small in these data.** A deliberately planted leak, however, is invisible under a random split and obvious when a player is held out. A simple 7-day mean performs as well as ridge regression.
+6. **Forecasting models appear to help mainly for players whose answers vary (S5, pre-registered).** For the most variable third of players, both models beat the 7-day mean; for the least variable third they do not. The difference between groups goes in the expected direction but is not statistically established (about 16 players per group).
 
 ---
 
@@ -157,7 +158,36 @@ When the target is permuted across all rows, ridge skill is at most 0.0013 under
 
 ---
 
-## 6. Limitations
+## 6. S5 — Does response variability change forecast skill? (pre-registered, D7)
+
+The analysis was specified in deviation D7 before it was run, approved by the project owner as written (D11), and run once at commit `43a10a6`.
+
+**Groups.** The 49 players with at least 30 reports were ranked by their mean normalised entropy over the five 1–5 items and split into tertiles: low variability (17 players, entropy 0.14–0.37), middle (16 players, 0.38–0.50) and high (16 players, 0.51–0.79). The grouping does not use readiness and is not a model input. Test rows of the S4 predictions under V4 (rolling origin) and V5 (leave one player out) were split by group.
+
+| Scheme | Group | Players | Test rows | MAE, previous value | MAE, 7-day mean | Gradient boosting, skill over the 7-day mean |
+|---|---|---|---|---|---|---|
+| V4 | Low | 17 | 5,209 | 0.625 | 0.586 | 0.019 [−0.125, 0.109] |
+| V4 | Middle | 16 | 4,620 | 0.758 | 0.705 | 0.053 [−0.004, 0.095] |
+| V4 | High | 16 | 4,440 | 1.040 | 0.933 | 0.090 [0.068, 0.110] |
+| V5 | Low | 17 | 6,258 | 0.630 | 0.593 | 0.005 [−0.165, 0.108] |
+| V5 | Middle | 16 | 5,717 | 0.789 | 0.726 | 0.019 [−0.084, 0.083] |
+| V5 | High | 16 | 4,999 | 1.026 | 0.924 | 0.075 [0.039, 0.105] |
+
+Values in brackets are 95% CIs from a within-group player-cluster bootstrap (1,000 replicates).
+
+**Primary comparison (pre-registered):** skill of gradient boosting over the 7-day mean, low-variability group minus high-variability group: **−0.070** [−0.224, 0.023] under V4 and **−0.070** [−0.240, 0.042] under V5.
+
+### Expectations
+- **E1 (the previous value has a smaller error in the low-variability group): consistent with the data.** MAE 0.625 versus 1.040 (V4) and 0.630 versus 1.026 (V5). No interval was pre-specified for this comparison, so it is reported descriptively.
+- **E2 (models gain less over the 7-day mean in the low-variability group): direction as expected, not established.** The point estimates are lower in the low-variability group (0.019 versus 0.090 under V4; 0.005 versus 0.075 under V5), but the intervals for the difference include zero under both schemes.
+
+**Descriptive pattern (not pre-registered as a test).** In the high-variability group, both models beat the 7-day mean with intervals above zero (V4: ridge 0.050 [0.031, 0.071], gradient boosting 0.090 [0.068, 0.110]). In the low-variability group, ridge does slightly worse than the 7-day mean (V4: −0.064 [−0.206, 0.009]; V5: −0.049 [−0.157, 0.011]).
+
+**Interpretation:** The small pooled skill in S4 is consistent with the models adding value mainly for players whose answers vary from day to day, while for players with near-constant answers a 7-day mean is as good as a model. With about 16 players per group the comparison has low power, as anticipated in D7, and the difference between groups is not statistically established. Low response variability may reflect genuinely stable states as well as habitual answering; the data cannot separate the two, so the groups describe variability, not questionnaire quality.
+
+---
+
+## 7. Limitations
 
 - **Scale direction:** The direction of readiness, fatigue and sleep quality is known from Figure 2 of the dataset paper. For soreness, mood and stress it is known only from a secondary source, Wiik et al. (2019, Table I), which documents an earlier deployment of the same app. On stress, a higher score means less stress. The findings are written so that they do not depend on direction.
 - **Rest days cannot be told apart from days with nothing logged** (Section 3.2). The pre-registered S2 result should therefore be read as an association with "a logged day" rather than with "load".
@@ -168,17 +198,17 @@ When the target is permuted across all rows, ridge skill is at most 0.0013 under
 
 ---
 
-## 7. What this means for a club performance analyst
+## 8. What this means for a club performance analyst
 
 1. **Judge items one by one.** Stress (31% of players) and, to a lesser extent, mood (12%) are almost constant for some players and are weak decision signals on their own. Fatigue, sleep quality and soreness carry more day-to-day variation.
 2. **Do not apply team-level associations to individuals.** Strong between-player associations largely reflect response style. Individual monitoring should look at deviations from the player's own mean.
 3. **Monitor missingness, but with the right signal.** Missing reports cluster in runs of non-use, not after heavy days. Runs of empty days may be a useful warning sign.
 4. **Separate "rest" from "not logged" at the point of data collection.** Otherwise load data are silently misread.
-5. **Always compare forecasting models with simple baselines.** In these data, the 7-day mean performs as well as a linear model.
+5. **Always compare forecasting models with simple baselines.** In these data, the 7-day mean performs as well as a linear model, and for players with near-constant answers no model beats it (S5).
 
 ---
 
-## 8. Output files (`results/real/`)
+## 9. Output files (`results/real/`)
 
 | File | Content |
 |---|---|
@@ -187,7 +217,8 @@ When the target is permuted across all rows, ridge skill is at most 0.0013 under
 | `tables/s2_*.csv/json` | Report rates and exploratory S2 tables |
 | `tables/s3_icc.csv`, `tables/s3_two_level_correlations.csv` | ICC and two-level correlations |
 | `tables/s4_ladder_metrics.csv`, `tables/s4_shuffled_target_check.csv` | Leakage ladder and null test |
-| `figures/*.png` | Six figures |
+| `tables/s5_groups.csv`, `tables/s5_by_group.csv`, `tables/s5_contrast.csv` | S5 groups, metrics by group and the primary contrast |
+| `figures/*.png` | Seven figures |
 | `run_log.jsonl` | Append-only log of every run |
 
 No output contains a player identifier; every run ends with an automatic scan.

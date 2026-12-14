@@ -10,7 +10,7 @@ The analysis plan was written and frozen before the data were seen: [`analysis_p
 - [x] Pipeline, 34 tests, known-answer checks on synthetic data with planted effects
 - [x] Day-1 Go/No-Go on the real archive (GO)
 - [x] Results on real data: [`docs/results.md`](docs/results.md), outputs in `results/real/`
-- [ ] S5 (does item-level response variability change forecast quality?): pre-registered as deviation D7 in [`analysis_plan.md`](analysis_plan.md); code and tests exist, **not yet run on the real data** (`wsa.cli s5` refuses to run on real data without `--approved`, to be set only after the owner approves D7)
+- [x] S5 (does response variability change forecast skill?): specified as deviation D7 in [`analysis_plan.md`](analysis_plan.md) before it was run, approved by the owner (D11) and run on the real data; results in [`docs/results.md`](docs/results.md), Section 6
 - [ ] Write-up
 
 Synthetic runs are smoke tests and are labelled as such on every figure.
@@ -23,6 +23,7 @@ Synthetic runs are smoke tests and are labelled as such on every figure.
 | S2 | Are missing reports random? | Logistic model of "reported today" on the previous day's load, player fixed effects, clustered SEs |
 | S3 | Do relationships hold at both levels? | ICC(1) per item; correlations between player means vs. player-mean-centred values; mixed model |
 | S4 | How hard is it to predict readiness? | Baselines (mean, player mean, persistence, 7-day mean) vs. ridge and gradient boosting under six validation schemes, with a player-cluster bootstrap and a permutation null |
+| S5 | Does response variability change forecast skill? | S4 predictions under V4 and V5 split into tertiles of players' mean response entropy; model skill over baselines by group, with a within-group player-cluster bootstrap |
 
 The six validation schemes (V1â€“V6): random rows, random rows with leaky preprocessing, chronological cut with a 7-day gap, monthly rolling origin, leave-one-player-out, leave-one-team-out.
 
@@ -40,6 +41,7 @@ pytest                                                      # 34 tests, about 1â
 python -m wsa.cli download --dest data
 python -m wsa.cli gonogo --raw data/raw --archive data/subjective.zip --out results/real
 python -m wsa.cli run    --raw data/raw --archive data/subjective.zip --out results/real
+python -m wsa.cli s5     --raw data/raw --archive data/subjective.zip --out results/real --approved
 
 # synthetic smoke test (planted effects, not findings)
 python -m wsa.cli synth --out data/synthetic

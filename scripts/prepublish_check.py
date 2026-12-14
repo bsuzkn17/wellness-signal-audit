@@ -115,6 +115,30 @@ def check_numbers():
         n += 1
         if val not in text:
             problems.append(f"{name}: '{val}' not found in the document")
+    # S5 table: | Vx | Group | players | rows | MAE B2 | MAE B3 | M2 vs B3 [ci] |
+    s5_path = res / "tables/s5_by_group.csv"
+    if s5_path.exists():
+        s5 = pd.read_csv(s5_path).set_index(["scheme", "group"])
+        s5_start = text.index("## 6. S5")
+        s5_text = text[s5_start:text.index("### Expectations", s5_start)]
+        names = {"Low": "low", "Middle": "mid", "High": "high"}
+        for line in s5_text.splitlines():
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if len(cells) == 7 and cells[0] in {"V4", "V5"} and cells[1] in names:
+                row = s5.loc[(cells[0], names[cells[1]])]
+                expected = [str(int(row["n_players"])), f"{int(row['n_test']):,}", fmt(row["mae_B2_persistence"], 3),
+                            fmt(row["mae_B3_lag_mean"], 3), f"{fmt(row['skill_M2_vs_B3'], 3)} [{fmt(row['skill_M2_vs_B3_lo'], 3)}, {fmt(row['skill_M2_vs_B3_hi'], 3)}]"]
+                for got, want in zip(cells[2:], expected):
+                    n += 1
+                    if got.replace("−", "-") != want:
+                        problems.append(f"S5 {cells[0]} {cells[1]}: document {got}, table {want}")
+        contrast = pd.read_csv(res / "tables/s5_contrast.csv").set_index("scheme")
+        for scheme in ("V4", "V5"):
+            c = contrast.loc[scheme]
+            want = f"**{fmt(c['skill_M2_vs_B3_low_minus_high'], 3)}** [{fmt(c['ci_lo'], 3)}, {fmt(c['ci_hi'], 3)}] under {scheme}"
+            n += 1
+            if want not in s5_text.replace("−", "-"):
+                problems.append(f"S5 contrast {scheme}: '{want}' not found")
     return not problems, f"{n} numbers match the result tables" if not problems else "; ".join(problems)
 
 
