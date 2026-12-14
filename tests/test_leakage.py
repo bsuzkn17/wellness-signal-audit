@@ -81,7 +81,7 @@ def test_train_only_encoding_ignores_test_targets_but_leaky_one_does_not(table):
 
 
 def test_shuffled_target_gives_no_skill(table):
-    """Global permutation null (analysis_plan.md Sapmalar D1)."""
+    """Global permutation null (analysis_plan.md, deviation D1)."""
     res = ladder.shuffled_target_check(table)
     assert (res["skill_ridge_vs_global_mean"] < 0.02).all(), res
     v1 = res.set_index("scheme").loc["V1"]
