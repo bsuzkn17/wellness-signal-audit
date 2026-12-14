@@ -85,7 +85,9 @@ def check_numbers():
     problems, n = [], 0
 
     # S4 table: | Vx label | 7-day mean | ridge [ci] | hgb [ci] |
-    met = pd.read_csv(res / "tables/s4_ladder_metrics.csv").set_index(["scheme", "method"])["skill_vs_persistence"]
+    full = pd.read_csv(res / "tables/s4_ladder_metrics.csv").set_index(["scheme", "method"])
+    met = full["skill_vs_persistence"]
+    n_s4 = 0
     s4_start = text.index("## 5. S4")
     s4_table = text[s4_start:text.index("### Hypotheses", s4_start)]
     for label, cells in _table_rows(s4_table, "V").items():
@@ -96,16 +98,26 @@ def check_numbers():
             if cell in ("—", "-", "") or (scheme, method) not in met.index:
                 continue
             n += 1
-            if _first_number(cell) != fmt(met[(scheme, method)], 3):
-                problems.append(f"S4 {scheme} {method}: document {_first_number(cell)}, table {fmt(met[(scheme, method)], 3)}")
+            n_s4 += 1
+            r = full.loc[(scheme, method)]
+            want = f"{fmt(r['skill_vs_persistence'], 3)} [{fmt(r['skill_ci_lo'], 3)}, {fmt(r['skill_ci_hi'], 3)}]"
+            if cell.replace("−", "-") != want:
+                problems.append(f"S4 {scheme} {method}: document '{cell}', table '{want}'")
+    if n_s4 != 17:
+        problems.append(f"S4 table: expected 17 cells, found {n_s4}")
 
     # ICC table: | Item | ICC |
     icc = pd.read_csv(res / "tables/s3_icc.csv").set_index("item")["icc1"]
+    n_icc = 0
     for label, cells in _table_rows(text, "").items():
         if label in ICC_LABELS and cells and re.fullmatch(r"0\.\d\d", cells[0]):
             n += 1
+            n_icc += 1
             if cells[0] != fmt(icc[ICC_LABELS[label]], 2):
                 problems.append(f"ICC {label}: document {cells[0]}, table {fmt(icc[ICC_LABELS[label]], 2)}")
+
+    if n_icc != 7:
+        problems.append(f"ICC table: expected 7 rows, found {n_icc}")
 
     # single headline numbers
     summary = json.loads((res / "summary.json").read_text(encoding="utf-8"))
@@ -115,23 +127,53 @@ def check_numbers():
         n += 1
         if val not in text:
             problems.append(f"{name}: '{val}' not found in the document")
+    # leak demonstration table: | Vx label | train-only | leaky |
+    demo_start = text.index("### A leak is visible only under the right scheme")
+    demo = text[demo_start:text.index("### Null test", demo_start)]
+    n_demo = 0
+    for label, cells in _table_rows(demo, "V").items():
+        scheme = label.split()[0]
+        for cell, method in zip(cells[:2], ("X_ridge_playerenc_trainonly", "X_ridge_playerenc_allrows")):
+            n += 1
+            n_demo += 1
+            if _first_number(cell) != fmt(met[(scheme, method)], 3):
+                problems.append(f"leak demo {scheme} {method}: document {_first_number(cell)}, table {fmt(met[(scheme, method)], 3)}")
+
+    # null test maximum and the D1 positive control
+    null = pd.read_csv(res / "tables/s4_shuffled_target_check.csv").set_index("scheme")
+    for val in (f"at most {fmt(null['skill_ridge_vs_global_mean'].max(), 4)}",
+                f"skill {fmt(null.loc['V1', 'control_skill_encoding_allrows'], 4)} versus {fmt(null.loc['V1', 'control_skill_encoding_trainonly'], 4)}"):
+        n += 1
+        if val not in text:
+            problems.append(f"null test: '{val}' not found in the document")
+
+    # every expected table must have been found (guards against silent parsing failures)
+    if n_demo != 6:
+        problems.append(f"leak demonstration table: expected 6 numbers, found {n_demo}")
+
     # S5 table: | Vx | Group | players | rows | MAE B2 | MAE B3 | M2 vs B3 [ci] |
     s5_path = res / "tables/s5_by_group.csv"
-    if s5_path.exists():
+    if not s5_path.exists():
+        problems.append("missing results/real/tables/s5_by_group.csv")
+    else:
         s5 = pd.read_csv(s5_path).set_index(["scheme", "group"])
         s5_start = text.index("## 6. S5")
         s5_text = text[s5_start:text.index("### Expectations", s5_start)]
         names = {"Low": "low", "Middle": "mid", "High": "high"}
+        n_s5_rows = 0
         for line in s5_text.splitlines():
             cells = [c.strip() for c in line.strip().strip("|").split("|")]
             if len(cells) == 7 and cells[0] in {"V4", "V5"} and cells[1] in names:
                 row = s5.loc[(cells[0], names[cells[1]])]
+                n_s5_rows += 1
                 expected = [str(int(row["n_players"])), f"{int(row['n_test']):,}", fmt(row["mae_B2_persistence"], 3),
                             fmt(row["mae_B3_lag_mean"], 3), f"{fmt(row['skill_M2_vs_B3'], 3)} [{fmt(row['skill_M2_vs_B3_lo'], 3)}, {fmt(row['skill_M2_vs_B3_hi'], 3)}]"]
                 for got, want in zip(cells[2:], expected):
                     n += 1
                     if got.replace("−", "-") != want:
                         problems.append(f"S5 {cells[0]} {cells[1]}: document {got}, table {want}")
+        if n_s5_rows != 6:
+            problems.append(f"S5 table: expected 6 rows, found {n_s5_rows}")
         contrast = pd.read_csv(res / "tables/s5_contrast.csv").set_index("scheme")
         for scheme in ("V4", "V5"):
             c = contrast.loc[scheme]

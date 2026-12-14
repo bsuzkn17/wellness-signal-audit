@@ -52,8 +52,9 @@ def ladder(metrics: pd.DataFrame, out: Path, synthetic: bool) -> None:
         "V1": "V1 Random rows", "V2": "V2 + leaky preprocessing", "V3": "V3 Chronological",
         "V4": "V4 Rolling origin", "V5": "V5 Leave one player out", "V6": "V6 Leave one team out",
     }
-    series = [("M1_ridge", "Ridge", BLUE, -0.12), ("M2_hgb", "Gradient boosting", ORANGE, 0.12)]
-    fig, ax = plt.subplots(figsize=(7.2, 3.8))
+    series = [("B3_lag_mean", "7-day mean (baseline)", GREY, -0.2), ("M1_ridge", "Ridge", BLUE, 0.0),
+              ("M2_hgb", "Gradient boosting", ORANGE, 0.2)]
+    fig, ax = plt.subplots(figsize=(7.2, 4.2))
     y = np.arange(len(schemes))[::-1]
     for method, name, color, dy in series:
         sub = metrics[metrics["method"] == method].set_index("scheme").reindex(schemes)
@@ -63,9 +64,9 @@ def ladder(metrics: pd.DataFrame, out: Path, synthetic: bool) -> None:
                     fmt="o", color=color, ms=6, elinewidth=2, capsize=0, label=name)
     ax.axvline(0, color=INK2, linewidth=1)
     ax.set_yticks(y, [labels[s] for s in schemes], color=INK)
-    ax.set_xlabel("Skill over persistence (1 − MAE_model / MAE_persistence)", color=INK2, fontsize=9)
+    ax.set_xlabel("Skill over the previous value (1 − MAE_method / MAE_previous value)", color=INK2, fontsize=9)
     ax.set_title("Same model, different validation: skill in readiness prediction", color=INK, fontsize=11, loc="left", pad=32)
-    ax.legend(frameon=False, fontsize=9, loc="lower left", bbox_to_anchor=(0, 1.0), ncol=2)
+    ax.legend(frameon=False, fontsize=9, loc="lower left", bbox_to_anchor=(0, 1.0), ncol=3)
     shown = metrics[metrics["method"].isin([m for m, *_ in series])]
     ax.set_xlim(min(-0.05, float(shown["skill_ci_lo"].min()) - 0.02), max(0.2, float(shown["skill_ci_hi"].max()) + 0.02))
     _style(ax)
@@ -76,22 +77,25 @@ def ladder(metrics: pd.DataFrame, out: Path, synthetic: bool) -> None:
 
 def within_sd(metrics: pd.DataFrame, out: Path, synthetic: bool) -> None:
     items = [i for i in config.WELLNESS_ITEMS if i != "sleep_duration"]
-    fig, axes = plt.subplots(2, 3, figsize=(8, 4.6), sharey=False)
+    fig, axes = plt.subplots(2, 3, figsize=(8.6, 4.8), sharey=False)
+    likert = metrics[metrics["item"].isin(config.SD_THRESHOLD_ITEMS)]["within_sd"]
+    top = float(likert.max()) * 1.05 if len(likert.dropna()) else 1.0
     for ax, item in zip(axes.flat, items):
         v = np.sort(metrics.loc[metrics["item"] == item, "within_sd"].dropna().to_numpy())
         ax.plot(np.arange(len(v)), v, "o", ms=3.5, color=BLUE)
         if item in config.SD_THRESHOLD_ITEMS:
             ax.axhline(config.LOW_WITHIN_SD, color=INK2, linewidth=1, linestyle="--")
             share = float((v < config.LOW_WITHIN_SD).mean()) if len(v) else float("nan")
-            ax.set_title(f"{_name(item)}  (SD < {config.LOW_WITHIN_SD}: {100 * share:.0f}%)", fontsize=9, color=INK, loc="left")
+            ax.set_title(f"{_name(item)}  (SD < {config.LOW_WITHIN_SD}: {100 * share:.0f}%)", fontsize=8.5, color=INK, loc="left")
+            ax.set_ylim(0, top)
         else:
-            ax.set_title(f"{_name(item)}  (no threshold)", fontsize=9, color=INK, loc="left")
+            ax.set_title(f"{_name(item)}  (1–10 scale, own axis)", fontsize=8.5, color=INK, loc="left")
         ax.set_xticks([])
         _style(ax)
         ax.grid(axis="y", color=GRID, linewidth=0.8)
     fig.supxlabel("Players (unlabelled, sorted ascending)", fontsize=9, color=INK2)
     fig.supylabel("Within-player standard deviation", fontsize=9, color=INK2)
-    fig.suptitle("How much does each player's answer change from day to day?", x=0.01, ha="left", fontsize=11, color=INK)
+    fig.suptitle("How much does each player's answer change from day to day? (1–5 items share one axis)", x=0.01, ha="left", fontsize=11, color=INK)
     fig.tight_layout()
     _caption(fig, synthetic)
     save_figure(fig, out)
@@ -138,6 +142,9 @@ def report_rate_by_load(table: pd.DataFrame, out: Path, synthetic: bool) -> pd.D
     known = table[table["load_prev_known"] == 1].copy()
     known["load_bin"] = np.where(known["log_load_prev"] == 0, "0 (no record)", None)
     pos = known["log_load_prev"] > 0
+    _, edges = pd.qcut(known.loc[pos, "log_load_prev"], 4, retbins=True)
+    au = np.expm1(edges)
+    qlabels = [f"Q{i + 1}\n{au[i]:.0f}–{au[i + 1]:.0f} AU" for i in range(4)]
     known.loc[pos, "load_bin"] = pd.qcut(known.loc[pos, "log_load_prev"], 4, labels=["Q1", "Q2", "Q3", "Q4"]).astype(str)
     order = ["0 (no record)", "Q1", "Q2", "Q3", "Q4"]
     rate = known.groupby("load_bin")["reported"].agg(["mean", "size"]).reindex(order).reset_index()
@@ -147,7 +154,8 @@ def report_rate_by_load(table: pd.DataFrame, out: Path, synthetic: bool) -> pd.D
         ax.text(xv, m + 0.01, f"{100 * m:.0f}%\n(n={n})", ha="center", fontsize=8, color=INK)
     ax.set_ylim(0, 1.1)
     ax.set_ylabel("Next-day wellness report rate", fontsize=9, color=INK2)
-    ax.set_xlabel("Previous-day load (no record, then quartiles of positive load)", fontsize=9, color=INK2)
+    ax.set_xticks(range(5), ["0\n(no session logged)"] + qlabels, fontsize=8)
+    ax.set_xlabel("Previous-day load: self-reported sRPE (RPE × minutes, AU); \"0\" = no session logged, so rest and\nunlogged days look the same", fontsize=8, color=INK2)
     ax.set_title("Is the questionnaire skipped more often after heavy days?", fontsize=11, color=INK, loc="left")
     _style(ax)
     ax.grid(axis="x", visible=False)

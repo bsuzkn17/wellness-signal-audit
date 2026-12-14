@@ -11,10 +11,19 @@ from . import config
 from .privacy import check_text
 
 
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
 def _commit() -> str:
+    """Short commit hash of the repository, with "-dirty" if tracked files outside results/ have uncommitted changes.
+
+    Output files under results/ are written during a run, so they are excluded from the dirty check.
+    """
     try:
-        out = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, check=True)
-        dirty = subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True).stdout.strip()
+        git = ["git", "-C", str(REPO_ROOT)]
+        out = subprocess.run(git + ["rev-parse", "--short", "HEAD"], capture_output=True, text=True, check=True)
+        dirty = subprocess.run(git + ["status", "--porcelain", "--", ".", ":(exclude)results"],
+                               capture_output=True, text=True).stdout.strip()
         return out.stdout.strip() + ("-dirty" if dirty else "")
     except Exception:  # noqa: BLE001
         return "no-git"

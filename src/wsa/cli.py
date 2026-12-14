@@ -3,7 +3,9 @@
     python -m wsa.cli download --dest data/                       # needs network access to zenodo.org
     python -m wsa.cli gonogo   --raw data/raw --archive data/subjective.zip
     python -m wsa.cli synth    --out data/synthetic
-    python -m wsa.cli run      --raw data/raw --out results/real [--archive data/subjective.zip]
+    python -m wsa.cli run      --raw data/raw --archive data/subjective.zip --out results/repro
+    python -m wsa.cli s2-exploratory --raw data/raw --archive data/subjective.zip --out results/repro   # D5, exploratory
+    python -m wsa.cli s5       --raw data/raw --archive data/subjective.zip --out results/repro --approved  # D7/D11
     python -m wsa.cli run      --raw data/synthetic --out results/synthetic --synthetic
 """
 
@@ -58,8 +60,8 @@ def cmd_run(args) -> None:
     log = out / "run_log.jsonl"
     source = "synthetic" if args.synthetic else "soccermon"
     md5 = io.md5sum(Path(args.archive)) if args.archive else None
-    if not args.synthetic and md5 is not None and md5 != config.ARCHIVE_MD5:
-        raise SystemExit("archive MD5 does not match; refusing to run (AGENTS.md rule 5)")
+    if not args.synthetic and md5 != config.ARCHIVE_MD5:
+        raise SystemExit("archive MD5 missing or wrong; refusing to run (AGENTS.md rule 5)")
 
     wellness = io.load_wellness(root)
     load = io.load_daily_load(root)
@@ -134,14 +136,40 @@ def cmd_s5(args) -> None:
     save_frame(s5.group_summary(groups), tables / "s5_groups.csv")
     save_frame(met, tables / "s5_by_group.csv")
     save_frame(contrast, tables / "s5_contrast.csv")
+    rvar, rho = s5.readiness_variability(grid, groups)  # exploratory, not part of D7
+    save_frame(rvar.assign(spearman_entropy_vs_readiness_sd=round(rho, 2)), tables / "s5_exploratory_readiness_sd.csv")
     plots.s5_by_group(met, figs / "s5_by_group.png", args.synthetic)
     runlog.append(out / "run_log.jsonl", "S5_by_variability", source, md5,
                   {"groups": s5.group_summary(groups).to_dict("records"), "metrics": met.to_dict("records"),
-                   "contrast": contrast.to_dict("records")})
+                   "contrast": contrast.to_dict("records"),
+                   "exploratory_readiness_sd": {"by_group": rvar.to_dict("records"), "spearman_entropy_vs_readiness_sd": rho}})
     offenders = check_output_dir(out)
     if offenders:
         raise SystemExit(f"privacy check failed: {offenders}")
     print(f"S5 done: results in {out} (privacy check passed)")
+
+
+def cmd_s2_exploratory(args) -> None:
+    """Exploratory analyses of deviation D5 (not pre-registered): zero-load structure and two auxiliary models."""
+    warnings.filterwarnings("ignore", category=RuntimeWarning)
+    root = io.find_root(Path(args.raw))
+    out = Path(args.out)
+    source = "synthetic" if args.synthetic else "soccermon"
+    md5 = io.md5sum(Path(args.archive)) if args.archive else None
+    if not args.synthetic and md5 != config.ARCHIVE_MD5:
+        raise SystemExit("archive MD5 missing or wrong; refusing to run (AGENTS.md rule 5)")
+    table = missingness.build_table(audit.active_grid(io.load_wellness(root)), io.load_daily_load(root))
+    models, structure = missingness.exploratory_d5(table, io.load_sessions(root))
+    tables = out / "tables"
+    tables.mkdir(parents=True, exist_ok=True)
+    (tables / "s2_exploratory.json").write_text(json.dumps(models, indent=2) + "\n", encoding="utf-8")
+    (tables / "s2_exploratory_zero_load.json").write_text(json.dumps(structure, indent=2) + "\n", encoding="utf-8")
+    runlog.append(out / "run_log.jsonl", "S2_exploratory", source, md5, models)
+    runlog.append(out / "run_log.jsonl", "S2_exploratory_zero_load", source, md5, structure)
+    offenders = check_output_dir(out)
+    if offenders:
+        raise SystemExit(f"privacy check failed: {offenders}")
+    print(f"S2 exploratory (D5) done: results in {out} (privacy check passed)")
 
 
 def _eligible(item_m):
@@ -161,6 +189,8 @@ def main(argv=None) -> None:
     p = sub.add_parser("s5"); p.add_argument("--raw", required=True); p.add_argument("--out", required=True)
     p.add_argument("--archive"); p.add_argument("--synthetic", action="store_true"); p.add_argument("--approved", action="store_true")
     p.add_argument("--n-boot", type=int, default=config.N_BOOTSTRAP); p.set_defaults(func=cmd_s5)
+    p = sub.add_parser("s2-exploratory"); p.add_argument("--raw", required=True); p.add_argument("--out", required=True)
+    p.add_argument("--archive"); p.add_argument("--synthetic", action="store_true"); p.set_defaults(func=cmd_s2_exploratory)
     args = parser.parse_args(argv)
     args.func(args)
 

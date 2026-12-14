@@ -8,3 +8,12 @@ __pycache__/
 .venv/
 # synthetic results are local smoke tests, not findings
 results/synthetic/
+# local reproductions of the committed results
+results/repro/
+# build and tool caches
+build/
+dist/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.DS_Store

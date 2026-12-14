@@ -7,8 +7,8 @@ This project audits self-reported wellness data from the SoccerMon dataset and m
 1. **Never commit data.** Raw files, extracted archives and derived tables stay under `data/` (git-ignored). The repository contains code, tests, the analysis plan and aggregate figures only.
 2. **Never read the excluded folders.** `injury/`, `illness/`, `game-performance/` and all objective (GPS) archives are out of scope. `wsa.io` refuses these paths and a test enforces it. Do not remove that guard.
 3. **Do not load raw data into your context.** Run scripts that print schemas, shapes, counts and missingness summaries. Do not print rows, player IDs or per-player date series.
-4. **No player identifiers in outputs.** Every figure and table in `results/` must pass `wsa.privacy.check_output`. Player-level distributions are shown sorted and unlabelled. No per-player time series, no calendar views per player.
-5. **Verify the download.** The archive MD5 must match the value in `wsa/config.py` before any analysis runs.
+4. **No player identifiers in outputs.** Every figure and table in `results/` must pass the checks in `wsa.privacy` (`check_frame`, `check_figure`, `check_output_dir`). Player-level distributions are shown sorted and unlabelled. No per-player time series, no calendar views per player.
+5. **Verify the download.** The archive MD5 must match the value in `src/wsa/config.py` before any analysis runs.
 
 ## Analysis discipline
 
@@ -16,9 +16,9 @@ This project audits self-reported wellness data from the SoccerMon dataset and m
 7. **Preprocessing is learned on training rows only.** Scaling, imputation, player means and any threshold come from the training fold. Use `wsa.splits` and the pipeline helpers; do not compute statistics on the full table before splitting, except in the explicitly labelled leaky arms (V1/V2).
 8. **Baselines first.** Report persistence (previous value) and player-mean baselines next to every model. A model result without its baseline is not a result.
 9. **No tuning on test folds.** Hyperparameters are chosen with inner validation inside the training fold.
-10. **Shuffled-target sanity check.** Each split scheme must pass the within-player shuffled-target test (skill near zero). If it fails, stop: there is a leak.
+10. **Shuffled-target sanity check.** Each split scheme must pass the within-player shuffled-target test (skill near zero). If it fails, stop: there is a leak. *(Superseded by the amendment to rule 10 below.)*
 11. **Do not change tests to make them pass.** Files under `tests/` that check leakage, privacy and schema may only be changed by the human owner. If a test fails, fix the code or report the failure.
-12. **Log every run.** `wsa.runlog` appends commit hash, config, data MD5 and metrics to `results/<run>/run_log.jsonl`. Do not delete or rewrite that file.
+12. **Log every run.** `wsa.runlog` appends commit hash, data MD5, seed and metrics to `results/<run>/run_log.jsonl`. Do not delete or rewrite that file.
 
 ## Reporting
 
@@ -29,3 +29,5 @@ This project audits self-reported wellness data from the SoccerMon dataset and m
 
 - **Rule 10 (11 December 2026, deviation D1 in `analysis_plan.md`):** the null test permutes the target across *all rows* and compares the ridge with the training mean; skill ≥ 0.02 indicates a leak. The within-player shuffle named above is not a valid null (the player's level stays legitimately predictable). The V1 positive control (player-mean feature from all rows vs. training rows only) must stay in place.
 - **Rule 11 note:** the null test in `tests/test_leakage.py` was redesigned by the agent that first wrote it, before owner review and before any real data were seen, because its logic was wrong (not to make code pass). The owner should review that test.
+- **Rule 11 note (14 December 2026):** at the owner's request, the docstring of `test_shuffled_target_gives_no_skill` in `tests/test_leakage.py` was changed from Turkish to English ("deviation D1"). The test logic was not changed.
+- **Rule 8 note:** the player-mean baseline (B1) is computed for every scheme and reported in `results/real/tables/s4_ladder_metrics.csv`; the summary tables in `docs/results.md` show the persistence and 7-day-mean baselines.

@@ -1,9 +1,10 @@
 # One-command reproduction. Real data needs network access to zenodo.org.
+# Outputs go to results/repro by default so that the committed results/real stay untouched.
 PY ?= python -m
 DATA ?= data
-OUT ?= results/real
+OUT ?= results/repro
 
-.PHONY: test data gonogo analyze all synthetic clean check s5
+.PHONY: test data gonogo analyze exploratory s5 all synthetic clean check
 
 test:
 	pytest -q
@@ -17,18 +18,22 @@ gonogo:
 analyze:
 	$(PY) wsa.cli run --raw $(DATA)/raw --archive $(DATA)/subjective.zip --out $(OUT)
 
-all: test data gonogo analyze
+# exploratory analyses of deviation D5 (not pre-specified)
+exploratory:
+	$(PY) wsa.cli s2-exploratory --raw $(DATA)/raw --archive $(DATA)/subjective.zip --out $(OUT)
+
+# S5 (deviation D7), approved by the owner in deviation D11
+s5:
+	$(PY) wsa.cli s5 --raw $(DATA)/raw --archive $(DATA)/subjective.zip --out $(OUT) --approved
+
+all: test data gonogo analyze exploratory s5
 
 synthetic:
 	$(PY) wsa.cli synth --out $(DATA)/synthetic
 	$(PY) wsa.cli run --raw $(DATA)/synthetic --out results/synthetic --synthetic
 
 clean:
-	rm -rf results/synthetic $(DATA)/synthetic
+	rm -rf results/synthetic results/repro $(DATA)/synthetic
 
 check:
 	python scripts/prepublish_check.py
-
-# S5 on real data: only after the owner approves analysis_plan.md D7
-s5:
-	$(PY) wsa.cli s5 --raw $(DATA)/raw --archive $(DATA)/subjective.zip --out $(OUT) --approved

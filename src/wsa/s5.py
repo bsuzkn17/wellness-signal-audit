@@ -29,6 +29,21 @@ def entropy_groups(grid: pd.DataFrame) -> pd.DataFrame:
     return ordered.rename(columns={"norm_entropy": "mean_entropy"})
 
 
+def readiness_variability(grid: pd.DataFrame, groups: pd.DataFrame) -> tuple[pd.DataFrame, float]:
+    """Exploratory (not part of D7): how the entropy groups relate to the variability of readiness itself.
+
+    Returns the median within-player readiness SD per group (ID-free) and the Spearman correlation between
+    players' mean entropy and their readiness SD.
+    """
+    metrics = audit.item_metrics(grid)
+    sd = metrics[metrics["item"] == config.TARGET].set_index("player")["within_sd"]
+    joined = groups.set_index("player").join(sd.rename("readiness_sd"))
+    table = (joined.groupby("group")["readiness_sd"].median().reindex(GROUPS).round(2)
+             .rename("median_readiness_sd").reset_index())
+    rho = float(joined["mean_entropy"].corr(joined["readiness_sd"], method="spearman"))
+    return table, rho
+
+
 def _mae(y, p) -> float:
     return float(np.mean(np.abs(y - p)))
 
@@ -83,4 +98,5 @@ def stratified_metrics(preds: pd.DataFrame, groups: pd.DataFrame, n_boot: int = 
 
 def group_summary(groups: pd.DataFrame) -> pd.DataFrame:
     """ID-free description of the tertiles."""
-    return groups.groupby("group")["mean_entropy"].agg(["size", "min", "median", "max"]).reindex(GROUPS).reset_index()
+    summary = groups.groupby("group")["mean_entropy"].agg(["size", "min", "median", "max"]).reindex(GROUPS).reset_index()
+    return summary.round({"min": 2, "median": 2, "max": 2})
