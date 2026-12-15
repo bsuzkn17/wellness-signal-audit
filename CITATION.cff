@@ -1,0 +1,42 @@
+cff-version: 1.2.0
+message: "If you use this code or its results, please cite it as below, and cite the SoccerMon dataset (Midoglu et al. 2024)."
+title: "wellness-signal-audit: What does 'I'm tired' measure? Auditing daily wellness self-reports in elite women's football"
+type: software
+authors:
+  - family-names: "Özkan"
+    given-names: "Badesu"
+version: 0.1.0
+date-released: 2026-12-14
+license: MIT
+repository-code: "https://github.com/bsuzkn17/wellness-signal-audit"
+keywords:
+  - sports analytics
+  - football
+  - athlete monitoring
+  - wellness questionnaires
+  - data leakage
+  - reproducible research
+references:
+  - type: article
+    title: "A large-scale multivariate soccer athlete health, performance, and position monitoring dataset"
+    authors:
+      - family-names: "Midoglu"
+        given-names: "Cise"
+      - family-names: "Kjæreng Winther"
+        given-names: "A."
+      - family-names: "Boeker"
+        given-names: "M."
+      - name: "et al."
+    journal: "Scientific Data"
+    volume: 11
+    start: 553
+    year: 2024
+    doi: "10.1038/s41597-024-03386-x"
+  - type: data
+    title: "SoccerMon dataset (Zenodo record 10033832)"
+    repository: "https://zenodo.org/records/10033832"
+    license: CC-BY-4.0
+    authors:
+      - family-names: "Midoglu"
+        given-names: "Cise"
+      - name: "et al."

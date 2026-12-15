@@ -4,6 +4,21 @@
 
 The analysis plan is pre-specified: [`analysis_plan.md`](analysis_plan.md). It states that it was written on 11 December 2026 before the data were downloaded, and every later change is appended as a dated deviation. It was not filed with an external registry such as OSF, and the public history of this repository begins on 14 December 2026, so dates before then are the author's own record. A plain-language overview is in [`docs/project_overview.md`](docs/project_overview.md).
 
+## Key findings
+
+From 50 players in two teams over two seasons (17,008 report days). Details, intervals and caveats are in [`docs/results.md`](docs/results.md).
+
+- **Some questions barely move.** On stress, 31% of players give almost the same answer every day; on fatigue and soreness the figure is 2–4%. A flat item adds little to day-to-day monitoring for those players.
+- **Missing reports are mostly a compliance pattern.** Reporting is more likely after a day with logged load, but a day with no session is recorded as zero load in this app, so "rest" and "not logged" look the same. Missing reports cluster in runs of non-use rather than after hard days (exploratory).
+- **Across players and within a player are different questions.** Fatigue and soreness correlate at r = 0.86 across player averages but only r = 0.33 from day to day within a player. Associations seen across a squad should not be applied to an individual.
+- **A 7-day mean is a hard baseline to beat.** For next-day readiness, a simple 7-day mean does as well as ridge regression. Gradient boosting improves on it by 3.5–8.9% within a team, and by only 0.3% when moved to the other team.
+- **The validation scheme matters.** In these data the optimism from a random split is small, but a deliberately planted leak was invisible under a random split and clearly visible when a player was held out.
+- **Response variability and forecast skill (S5): inconclusive.** Models beat the 7-day mean mainly for players whose answers vary from day to day, but the pre-specified comparison between groups has intervals that include zero.
+
+![Skill in readiness prediction under six validation schemes](results/real/figures/s4_ladder.png)
+
+*Same models, six validation schemes: skill over repeating the previous value, with 95% player-cluster bootstrap intervals.*
+
 ## Status
 
 - [x] Pre-specified analysis plan, agent guardrails ([`AGENTS.md`](AGENTS.md))
@@ -63,4 +78,4 @@ See [`docs/prior_work.md`](docs/prior_work.md) for a short summary and [`docs/li
 
 ## Licence
 
-Code: MIT (see [`LICENSE`](LICENSE)). Data: CC BY 4.0, © the SoccerMon authors; cite Midoglu et al. (2024), *Scientific Data* 11, 553. Third-party work and the licence status of the projects consulted: [`THIRD_PARTY.md`](THIRD_PARTY.md).
+Code: MIT (see [`LICENSE`](LICENSE)); to cite this repository, use [`CITATION.cff`](CITATION.cff) (GitHub shows it as "Cite this repository"). Data: CC BY 4.0, © the SoccerMon authors; cite Midoglu et al. (2024), *Scientific Data* 11, 553. Third-party work and the licence status of the projects consulted: [`THIRD_PARTY.md`](THIRD_PARTY.md).
