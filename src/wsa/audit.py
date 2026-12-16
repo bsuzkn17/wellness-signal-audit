@@ -20,13 +20,16 @@ def active_grid(wellness: pd.DataFrame) -> pd.DataFrame:
 
 
 def _longest_run(values: pd.Series) -> int:
-    v = values.dropna().to_numpy()
-    if v.size == 0:
-        return 0
-    best = run = 1
-    for a, b in zip(v[:-1], v[1:]):
-        run = run + 1 if a == b else 1
+    """Longest run of consecutive calendar days with the same answer; a missing day (NaN) ends a run."""
+    best = run = 0
+    prev = None
+    for v in values.to_numpy():
+        if pd.isna(v):
+            run, prev = 0, None
+            continue
+        run = run + 1 if prev is not None and v == prev else 1
         best = max(best, run)
+        prev = v
     return int(best)
 
 
