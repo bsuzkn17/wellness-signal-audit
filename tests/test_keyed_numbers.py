@@ -1,6 +1,19 @@
+import functools
+import importlib.util
+import math
+from pathlib import Path
+
 import pytest
 
-from wsa.keyed import format_value, matches, parse_annotations
+from wsa.keyed import (
+    README_ALLOWLIST,
+    check_text,
+    format_value,
+    matches,
+    parse_annotations,
+    unkeyed_numbers,
+)
+from wsa.registry import build_registry
 
 
 def test_parse_sentence_range_brackets_table_heading():
@@ -54,8 +67,6 @@ def test_integer_format_rejects_non_integer():
 
 
 # ---- Task 2: coverage and full-text check ----
-from wsa.keyed import README_ALLOWLIST, check_text, unkeyed_numbers  # noqa: E402
-
 REG = {"a": 0.30612, "m": 0.12245, "n": 49.0}
 
 
@@ -93,11 +104,8 @@ def test_readme_allowlist_entries():
     assert README_ALLOWLIST["always answers 3"].startswith("scale value")
 
 
-from pathlib import Path  # noqa: E402
-
-from wsa.registry import build_registry  # noqa: E402
-
-RES = Path(__file__).resolve().parents[1] / "results" / "real"
+_ROOT = Path(__file__).resolve().parents[1]
+RES = _ROOT / "results" / "real"
 
 
 def test_registry_summary_leaves_and_derived():
@@ -116,25 +124,18 @@ def test_registry_s4_keys():
 
 
 def test_registry_has_no_nan():
-    import math
-
     assert not any(isinstance(v, float) and math.isnan(v) for v in build_registry(RES).values())
 
 
 # ---- Task 4: the real README, seeded mutations, and the pre-publication check ----
 
-import importlib.util
-from pathlib import Path
-
-from wsa.keyed import README_ALLOWLIST, check_text
-from wsa.registry import build_registry
-
-_ROOT = Path(__file__).resolve().parents[1]
 _spec = importlib.util.spec_from_file_location("prepublish_check", _ROOT / "scripts" / "prepublish_check.py")
 prepublish_check = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(prepublish_check)
 
-_RES = _ROOT / "results" / "real"
+@functools.lru_cache(maxsize=1)
+def _registry():
+    return build_registry(RES)
 
 
 def _section() -> str:
@@ -142,7 +143,7 @@ def _section() -> str:
 
 
 def _check(text: str):
-    return check_text(text, build_registry(_RES), README_ALLOWLIST)
+    return check_text(text, _registry(), README_ALLOWLIST)
 
 
 def test_real_readme_passes():

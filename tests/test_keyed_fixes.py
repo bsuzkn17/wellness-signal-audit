@@ -135,5 +135,5 @@ def test_extra_v2_row_does_not_widen_range(tmp_path):
         row["skill"] = 9.0
         row["mae_gain_points"] = 99.0
         return pd.concat([d, row])
-    reg = build_registry(_res := _tmp_results(tmp_path, add_v2))
+    reg = build_registry(_tmp_results(tmp_path, add_v2))
     assert reg["derived.s4.hgb.skill_vs_7day.max_v1_v5"] == build_registry(_RES)["derived.s4.hgb.skill_vs_7day.max_v1_v5"]
