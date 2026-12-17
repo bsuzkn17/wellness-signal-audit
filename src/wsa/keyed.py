@@ -10,7 +10,7 @@ Ignore marker: ``NUMBER_OR_RANGE<!--v-ignore: REASON-->`` with a non-empty reaso
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 _NUM = r"[\u2212-]?\d[\d,]*(?:\.\d+)?%?"
 
@@ -21,6 +21,7 @@ IGNORE_RE = re.compile(
     rf"(?<![\w.])({_NUM}(?:\u2013{_NUM})?)<!--v-ignore:(.*?)-->"
 )
 _MARKER_RE = re.compile(r"<!--v(?::|-ignore:)")
+_SPACED_MARKER_RE = re.compile(r"<!--\s+v(?::|-ignore:)")
 _SPACED_RE = re.compile(r"\d%?\s+$")
 
 _INT_TOL = 1e-9
@@ -45,6 +46,11 @@ def _line_of(text: str, pos: int) -> int:
     return 1 + text.count("\n", 0, pos)
 
 
+def _dash_error(line: int) -> str:
+    return (f"'--' inside an annotation body can render the comment as visible text; "
+            f"remove it (line {line})")
+
+
 def parse_annotations(
     text: str,
 ) -> tuple[list[KeyedNumber], list[IgnoredNumber], list[str]]:
@@ -58,6 +64,8 @@ def parse_annotations(
         consumed.append(m.span())
         keyed.append(KeyedNumber(m.group(1), m.group(2), m.group(3),
                                  _line_of(text, m.start())))
+        if "--" in m.group(3) or m.group(3).endswith("-"):
+            errors.append(_dash_error(_line_of(text, m.start())))
 
     for m in IGNORE_RE.finditer(text):
         consumed.append(m.span())
@@ -67,6 +75,14 @@ def parse_annotations(
             errors.append(f"ignore marker needs a non-empty reason (line {line})")
             continue
         ignored.append(IgnoredNumber(m.group(1), reason, line))
+        if "--" in m.group(2) or m.group(2).endswith("-"):
+            errors.append(_dash_error(line))
+
+    for m in _SPACED_MARKER_RE.finditer(text):
+        errors.append(
+            f"annotation marker must start <!--v directly: no space after <!-- "
+            f"(line {_line_of(text, m.start())})"
+        )
 
     for m in _MARKER_RE.finditer(text):
         pos = m.start()
@@ -114,32 +130,44 @@ def matches(token: str, value: float, spec: str) -> bool:
 # ---------------------------------------------------------------------------
 
 _TOKEN_RE = re.compile(
-    r"(?<![A-Za-z0-9_.])[\u2212-]?\d(?:[\d,]*\d)?(?:\.\d+)?%?(?!\d|-[A-Za-z]|[.,]\d)"
+    r"(?<![A-Za-z0-9])(?!\d+-[A-Za-z])"
+    r"(?:[\u2212-]?\d(?:[\d,]*\d)?(?:\.\d+)?|(?<![\d.])\.\d+)%?(?!\d|[.,]\d)"
 )
 _COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
 _LINK_TARGET_RE = re.compile(r"\]\([^)]*\)")
-_INLINE_CODE_RE = re.compile(r"`[^`]*`")
+_INLINE_CODE_RE = re.compile(r"`[^`\n]*`")
+
+
+def _space_keeping_newlines(span: str) -> str:
+    return " " + "\n" * span.count("\n")
 
 
 def _blank(text: str, pattern: "re.Pattern[str]") -> str:
-    return pattern.sub(" ", text)
+    return pattern.sub(lambda m: _space_keeping_newlines(m.group(0)), text)
 
 
 def unkeyed_numbers(text: str, allowlist: dict[str, str]) -> list[str]:
     """Number tokens in ``text`` that carry no annotation and are not allowlisted.
 
-    Removed before scanning (each span becomes one space): keyed and ignored
-    annotation spans, other HTML comments, markdown link/image targets, inline
-    code, allowlisted phrases.
+    Removed before scanning (each span becomes one space, newlines kept): keyed
+    and ignored annotation spans, other HTML comments, markdown link/image
+    targets, inline code, allowlisted phrases.
     """
+    return [tok for tok, _ in unkeyed_numbers_with_lines(text, allowlist)]
+
+
+def unkeyed_numbers_with_lines(
+    text: str, allowlist: dict[str, str]
+) -> list[tuple[str, int]]:
+    """Like ``unkeyed_numbers`` but each token comes with its 1-based line in ``text``."""
     text = _blank(text, KEYED_RE)
     text = _blank(text, IGNORE_RE)
     text = _blank(text, _COMMENT_RE)
     text = _blank(text, _LINK_TARGET_RE)
     text = _blank(text, _INLINE_CODE_RE)
     for phrase in allowlist:
-        text = text.replace(phrase, " ")
-    return _TOKEN_RE.findall(text)
+        text = text.replace(phrase, _space_keeping_newlines(phrase))
+    return [(m.group(0), _line_of(text, m.start())) for m in _TOKEN_RE.finditer(text)]
 
 
 @dataclass
@@ -150,18 +178,31 @@ class KeyedReport:
     unknown_keys: list[str]
     unkeyed: list[str]
     errors: list[str]
+    unkeyed_lines: list[int] = field(default_factory=list)
+    """Line (in the checked text, plus ``line_offset``) of each entry of ``unkeyed``."""
 
     @property
     def ok(self) -> bool:
         return not (self.mismatches or self.unknown_keys or self.unkeyed or self.errors)
 
 
+def _shift_lines(msg: str, offset: int) -> str:
+    return re.sub(r"\(line (\d+)\)", lambda m: f"(line {int(m.group(1)) + offset})", msg)
+
+
 def check_text(
-    text: str, registry: dict[str, float], allowlist: dict[str, str]
+    text: str,
+    registry: dict[str, float],
+    allowlist: dict[str, str],
+    line_offset: int = 0,
 ) -> KeyedReport:
-    """Verify every annotation in ``text`` against ``registry`` and find unkeyed numbers."""
+    """Verify every annotation in ``text`` against ``registry`` and find unkeyed numbers.
+
+    ``line_offset`` is added to every reported line number (use the number of
+    lines before ``text`` in the file it was cut from).
+    """
     keyed, ignored, errors = parse_annotations(text)
-    errors = list(errors)
+    errors = [_shift_lines(e, line_offset) for e in errors]
     mismatches: list[str] = []
     unknown: list[str] = []
     verified = 0
@@ -172,7 +213,7 @@ def check_text(
         try:
             ok = matches(k.token, registry[k.key], k.spec)
         except ValueError as exc:
-            errors.append(f"{k.key} (line {k.line}): {exc}")
+            errors.append(f"{k.key} (line {k.line + line_offset}): {exc}")
             continue
         if ok:
             verified += 1
@@ -182,11 +223,13 @@ def check_text(
             except ValueError:  # pragma: no cover - matches() succeeded above
                 expected = "?"
             mismatches.append(
-                f"{k.key} (line {k.line}): text has {k.token!r}, "
+                f"{k.key} (line {k.line + line_offset}): text has {k.token!r}, "
                 f"registry gives {expected!r} for spec {k.spec!r}"
             )
+    pairs = unkeyed_numbers_with_lines(text, allowlist)
     return KeyedReport(verified, ignored, mismatches, unknown,
-                       unkeyed_numbers(text, allowlist), errors)
+                       [t for t, _ in pairs], errors,
+                       [n + line_offset for _, n in pairs])
 
 
 README_ALLOWLIST: dict[str, str] = {

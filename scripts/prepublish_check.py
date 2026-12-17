@@ -200,6 +200,12 @@ def key_findings_section(readme_text: str) -> str | None:
     return m.group(1) if m else None
 
 
+def key_findings_line_offset(readme_text: str) -> int:
+    """Number of README lines before the first line of the '## Key findings' body (0 if absent)."""
+    m = re.search(r"^## Key findings[^\n]*\n(.*?)(?=^## |\Z)", readme_text, re.S | re.M)
+    return readme_text.count("\n", 0, m.start(1)) if m else 0
+
+
 def readme_numbers_missing(readme_text: str, results_text: str) -> list[str]:
     """Numbers in the README '## Key findings' section that do not appear in results.md as whole, signed numbers."""
     section = re.sub(r"<!--.*?-->", "", key_findings_section(readme_text) or "", flags=re.S)
@@ -226,15 +232,22 @@ def check_keyed_readme():
     from wsa.keyed import README_ALLOWLIST, check_text
     from wsa.registry import build_registry
 
-    section = key_findings_section((ROOT / "README.md").read_text(encoding="utf-8"))
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    section = key_findings_section(readme)
     if section is None:
         return False, "README has no '## Key findings' section"
-    report = check_text(section, build_registry(ROOT / "results/real"), README_ALLOWLIST)
+    report = check_text(section, build_registry(ROOT / "results/real"), README_ALLOWLIST,
+                        line_offset=key_findings_line_offset(readme))
     if report.ok:
-        return True, f"{report.verified} keyed numbers verified, {len(report.ignored)} exempt with reason"
+        detail = f"{report.verified} keyed numbers verified, {len(report.ignored)} exempt with reason"
+        if report.ignored:
+            detail += ": " + "; ".join(f"{i.token} ({i.reason})" for i in report.ignored)
+        return True, detail
     problems = ([f"mismatch: {m}" for m in report.mismatches] + [f"unknown key: {k}" for k in report.unknown_keys]
-                + [f"unkeyed number: {u}" for u in report.unkeyed] + [f"annotation error: {e}" for e in report.errors])
-    return False, "; ".join(problems)
+                + [f"unkeyed number {t} (README line {n})" for t, n in zip(report.unkeyed, report.unkeyed_lines)]
+                + [f"annotation error: {e}" for e in report.errors])
+    hint = "key it as NUMBER<!--v:KEY:FORMAT--> or exempt it with <!--v-ignore: reason--> (AGENTS.md rule 15)"
+    return False, "; ".join(problems) + "\n    " + hint
 
 
 def check_tests():

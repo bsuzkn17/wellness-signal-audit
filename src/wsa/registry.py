@@ -12,7 +12,9 @@ from pathlib import Path
 
 import pandas as pd
 
-_SCHEMES_V1_V5 = ["V1", "V2", "V3", "V4", "V5"]
+# Gradient boosting is not run under V2 by design (docs/results.md, footnote 1),
+# so the "V1-V5" range keys cover exactly these four schemes.
+_SCHEMES_V1_V5 = ["V1", "V3", "V4", "V5"]
 
 
 def _leaves(node, prefix: str, out: dict[str, float]) -> None:
@@ -23,6 +25,10 @@ def _leaves(node, prefix: str, out: dict[str, float]) -> None:
         return
     elif isinstance(node, (int, float)):
         if not (isinstance(node, float) and math.isnan(node)):
+            if prefix in out:
+                raise ValueError(f"registry key collision: {prefix!r} is produced twice by summary.json")
+            if prefix.startswith("derived."):
+                raise ValueError(f"registry key {prefix!r} from summary.json starts with the reserved 'derived.'")
             out[prefix] = node
 
 
@@ -62,6 +68,9 @@ def build_registry(results_dir: Path) -> dict[str, float]:
     reg[f"{base}.r_within"] = float(row["r_within"])
 
     d13 = pd.read_csv(tables / "d13_skill_vs_7day_mean.csv")
+    # Pinned to V1, V3, V4, V5: a missing row must fail loudly, not narrow the range.
+    rows = [_row(d13, "derived.s4.hgb.skill_vs_7day.min_v1_v5", scheme=v, method="M2_hgb")
+            for v in _SCHEMES_V1_V5]
     for v in ("V1", "V3", "V4", "V5", "V6"):
         p = f"derived.s4.{v.lower()}.hgb.skill_vs_7day"
         row = _row(d13, p, scheme=v, method="M2_hgb")
@@ -69,12 +78,6 @@ def build_registry(results_dir: Path) -> dict[str, float]:
         reg[f"{p}.lo"] = float(row["skill_ci_lo"])
         reg[f"{p}.hi"] = float(row["skill_ci_hi"])
 
-    # V2 has no M2_hgb row in the committed table, so the range covers the
-    # V1-V5 schemes that exist for M2_hgb (V1, V3, V4, V5).
-    sub = d13[(d13["method"] == "M2_hgb") & d13["scheme"].isin(_SCHEMES_V1_V5)]
-    if sub.empty:
-        raise KeyError("derived.s4.hgb.skill_vs_7day.min_v1_v5: no M2_hgb rows for V1-V5")
-    rows = [r for _, r in sub.iterrows()]
     skills = [float(r["skill"]) for r in rows]
     gains = [float(r["mae_gain_points"]) for r in rows]
     reg["derived.s4.hgb.skill_vs_7day.min_v1_v5"] = min(skills)

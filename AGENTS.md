@@ -24,7 +24,7 @@ This project audits self-reported wellness data from the SoccerMon dataset and m
 
 13. Report what was run and what was found, including null results. Do not describe synthetic-data runs as findings about the real data.
 14. Do not write claims about which direction of a scale is "good" unless the scale direction is documented (see the analysis plan, Go/No-Go item 6).
-15. Every result number in the README key findings carries a key comment (`NUMBER<!--v:KEY:FORMAT-->`) resolved against `results/real` by `wsa.registry`; numbers with no source in the repository carry `<!--v-ignore: reason-->`. Change a number only by re-running the analysis; never edit the number and keep the old key.
+15. Every result number in the README key findings carries a key comment (`NUMBER<!--v:KEY:FORMAT-->`) resolved against `results/real` by `wsa.registry`; numbers with no source in the repository carry `<!--v-ignore: reason-->`. Change a number only by re-running the analysis; never edit the number and keep the old key. A key must never be replaced by `v-ignore` to silence a mismatch.
 
 ## Amendments
 

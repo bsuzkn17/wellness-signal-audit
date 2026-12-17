@@ -200,4 +200,4 @@ def test_old_check_ignores_comment_digits():
 def test_check_keyed_readme_reports_counts():
     ok, detail = prepublish_check.check_keyed_readme()
     assert ok, detail
-    assert detail == "25 keyed numbers verified, 1 exempt with reason"
+    assert detail.startswith("25 keyed numbers verified, 1 exempt with reason")
