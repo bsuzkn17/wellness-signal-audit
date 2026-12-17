@@ -16,6 +16,8 @@ _spec.loader.exec_module(ppc)
 
 V4 = "derived.s5.v4.hgb.contrast_low_minus_high"
 V5 = "derived.s5.v5.hgb.contrast_low_minus_high"
+SUFFIX = ("; if the values now differ, key both numbers separately and remove the pair "
+          "from RESULTS_SAME_VALUE_PAIRS in scripts/prepublish_check.py")
 
 
 def test_same_value_pair_ok_on_real_registry():
@@ -28,16 +30,22 @@ def test_same_value_pair_detects_divergence():
     problems = ppc.same_value_pair_problems(reg, ppc.RESULTS_SAME_VALUE_PAIRS)
     assert len(problems) == 1
     assert V4 in problems[0] and V5 in problems[0] and "'0.123'" in problems[0]
+    assert problems[0].endswith(SUFFIX)
 
 
 def test_same_value_pair_missing_key_fails():
     reg = dict(build_registry(RES))
     del reg[V5]
     assert ppc.same_value_pair_problems(reg, ppc.RESULTS_SAME_VALUE_PAIRS) == [
-        f"same-value pair: {V5} missing from registry"]
+        f"same-value pair: {V5} missing from registry{SUFFIX}"]
 
 
-def test_check_keyed_results_fails_on_pair_divergence(tmp_path, monkeypatch):
+def test_same_value_pair_label_is_number_free():
+    label = ppc.RESULTS_SAME_VALUE_PAIRS[0][3]
+    assert label == "S5 contrast, 'under both schemes' in results.md section 0"
+
+
+def _diverged_root(tmp_path):
     (tmp_path / "docs").mkdir()
     shutil.copy(_ROOT / "docs" / "results.md", tmp_path / "docs" / "results.md")
     shutil.copytree(RES, tmp_path / "results" / "real")
@@ -45,7 +53,24 @@ def test_check_keyed_results_fails_on_pair_divergence(tmp_path, monkeypatch):
     df = pd.read_csv(csv)
     df.loc[df["scheme"] == "V5", "skill_M2_vs_B3_low_minus_high"] = 0.123
     df.to_csv(csv, index=False)
+
+
+def test_check_keyed_results_fails_on_pair_divergence(tmp_path, monkeypatch):
+    _diverged_root(tmp_path)
     monkeypatch.setattr(ppc, "ROOT", tmp_path)
     ok, detail = ppc.check_keyed_results()
     assert ok is False
     assert V5 in detail
+    assert "same-value pair" in detail
+
+
+def test_pair_problem_comes_before_the_hint(tmp_path, monkeypatch):
+    _diverged_root(tmp_path)
+    text = (tmp_path / "docs" / "results.md").read_text(encoding="utf-8")
+    (tmp_path / "docs" / "results.md").write_text(text.replace("## 0. Key findings\n", "## 0. Key findings\n\nUnkeyed 12.34 here.\n", 1), encoding="utf-8")
+    monkeypatch.setattr(ppc, "ROOT", tmp_path)
+    ok, detail = ppc.check_keyed_results()
+    assert ok is False
+    assert "unkeyed number 12.34" in detail
+    assert detail.index("same-value pair") < detail.index("(AGENTS.md rule 15)")
+    assert detail.rstrip().endswith("(AGENTS.md rule 15)")

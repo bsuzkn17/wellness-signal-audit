@@ -240,20 +240,23 @@ def results_key_findings_line_offset(results_text: str) -> int:
     return results_text.count("\n", 0, m.start(1)) if m else 0
 
 
-def _keyed_section_check(section: str, line_offset: int, allowlist: dict[str, str], doc: str) -> tuple[bool, str]:
+def _keyed_section_check(section: str, line_offset: int, allowlist: dict[str, str], doc: str,
+                         extra_problems: tuple[str, ...] = ()) -> tuple[bool, str]:
     """Shared body of the keyed-number checks: every number in `section` is keyed or exempt with a reason."""
     from wsa.keyed import check_text
     from wsa.registry import build_registry
 
     report = check_text(section, build_registry(ROOT / "results/real"), allowlist, line_offset=line_offset)
-    if report.ok:
+    if report.ok and not extra_problems:
         detail = f"{report.verified} keyed numbers verified, {len(report.ignored)} exempt with reason"
         if report.ignored:
             detail += ": " + "; ".join(f"{i.token} ({i.reason})" for i in report.ignored)
         return True, detail
     problems = ([f"mismatch: {m}" for m in report.mismatches] + [f"unknown key: {k}" for k in report.unknown_keys]
                 + [f"unkeyed number {t} ({doc} line {n})" for t, n in zip(report.unkeyed, report.unkeyed_lines)]
-                + [f"annotation error: {e}" for e in report.errors])
+                + [f"annotation error: {e}" for e in report.errors] + list(extra_problems))
+    if report.ok:
+        return False, "; ".join(problems)
     hint = "key it as NUMBER<!--v:KEY:FORMAT--> or exempt it with <!--v-ignore: reason--> (AGENTS.md rule 15)"
     return False, "; ".join(problems) + "\n    " + hint
 
@@ -271,8 +274,12 @@ def check_keyed_readme():
 
 RESULTS_SAME_VALUE_PAIRS = (
     ("derived.s5.v4.hgb.contrast_low_minus_high", "derived.s5.v5.hgb.contrast_low_minus_high", ".3f",
-     "\u22120.070 under both schemes"),
+     "S5 contrast, 'under both schemes' in results.md section 0"),
 )
+
+
+PAIR_FIX_SUFFIX = ("; if the values now differ, key both numbers separately and remove the pair "
+                   "from RESULTS_SAME_VALUE_PAIRS in scripts/prepublish_check.py")
 
 
 def same_value_pair_problems(registry, pairs) -> list[str]:
@@ -283,11 +290,11 @@ def same_value_pair_problems(registry, pairs) -> list[str]:
     for k1, k2, spec, sentence in pairs:
         missing = [k for k in (k1, k2) if k not in registry]
         if missing:
-            problems += [f"same-value pair: {k} missing from registry" for k in missing]
+            problems += [f"same-value pair: {k} missing from registry{PAIR_FIX_SUFFIX}" for k in missing]
             continue
         v1, v2 = format_value(registry[k1], spec), format_value(registry[k2], spec)
         if v1 != v2:
-            problems.append(f"same-value pair ({sentence}): {k1} gives {v1!r} but {k2} gives {v2!r}")
+            problems.append(f"same-value pair ({sentence}): {k1} gives {v1!r} but {k2} gives {v2!r}{PAIR_FIX_SUFFIX}")
     return problems
 
 
@@ -301,12 +308,9 @@ def check_keyed_results():
         return False, "results.md has no '## 0. Key findings' section"
     from wsa.registry import build_registry
 
-    ok, detail = _keyed_section_check(section, results_key_findings_line_offset(results),
-                                      RESULTS_KEY_FINDINGS_ALLOWLIST, "results.md")
     pair = same_value_pair_problems(build_registry(ROOT / "results/real"), RESULTS_SAME_VALUE_PAIRS)
-    if not pair:
-        return ok, detail
-    return False, ("" if ok else detail + "; ") + "; ".join(pair)
+    return _keyed_section_check(section, results_key_findings_line_offset(results),
+                                RESULTS_KEY_FINDINGS_ALLOWLIST, "results.md", tuple(pair))
 
 
 def check_tests():
