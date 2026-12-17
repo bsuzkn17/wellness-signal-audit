@@ -3,7 +3,7 @@
 **Data:** SoccerMon subjective archive (`subjective.zip`, MD5 `a3e86aeca611f77c9331a535eae00bf7`), CC BY 4.0
 **Dates:** S1–S4 first run on 11 December 2026 (self-reported; the earlier history is not public); all outputs regenerated in this repository on 14 December 2026 (latest at commit `d48b432`) with identical numbers; S5 run on 14 December 2026. Corrections and supplementary analyses (deviation D13) added on 17 December 2026; each changed statement is marked "(D13)" and listed in the section "D13 corrections".
 **Scope:** Analyses pre-specified in [`analysis_plan.md`](../analysis_plan.md) (S1–S4; S5 specified in D7 after S1–S4 had been seen but before it was run) and clearly labelled exploratory analyses (D5). "Pre-specified" means written and dated by the author before the analysis was run; the plan was not filed with an external registry.
-**Reproduction:** see the README. Repeated runs produced numbers identical to reported precision (the approximate GLMM sensitivity estimate in S2 differs at about 1e−10) (D13).
+**Reproduction:** see the README. Repeated runs produced numbers identical to reported precision (D13). The approximate GLMM sensitivity estimate in S2 was unseeded until 17 December 2026 and differed between runs at about 1e−10. It is now seeded with the project seed, and repeated runs in the same software environment give identical values. Across statsmodels or scipy versions, and against the committed unseeded value, it agrees to within 1e−9; the reported +0.249 is unchanged (D14).
 
 ---
 
