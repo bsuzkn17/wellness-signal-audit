@@ -172,7 +172,7 @@ The same leak is **not detectable** under a random split, but raises skill by 0.
 ### Null test and its pre-specified positive control (D1)
 When the target is permuted across all rows, ridge skill is at most 0.0013 under all six schemes (threshold 0.02). No evidence was found that test labels leak into the features.
 
-D1 also specified a positive control for this test under V1: a leaky player-mean feature should come out ahead of the version computed from training rows only. It did, but only barely (skill 0.0020 versus 0.0003, both far below the 0.02 threshold). The control therefore passes as specified but does not show that the permutation test is sensitive to this kind of leak under V1, which is consistent with the exploratory demonstration above: a random split cannot evaluate player-level information, so a player-level leak shows only when the player is held out (wording aligned in D13).
+D1 also specified a positive control for this test under V1: a leaky player-mean feature should come out ahead of the version computed from training rows only. It did, but only barely (skill 0.0020 versus 0.0003, both far below the 0.02 threshold). The control therefore passes as specified but does not show that the permutation test is sensitive to this kind of leak under V1, which is consistent with the exploratory demonstration above: a random split cannot evaluate player-level information, so a player-level leak shows only when the player is held out (wording aligned in the D13 follow-up).
 
 ---
 
