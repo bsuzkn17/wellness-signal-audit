@@ -136,6 +136,7 @@ _TOKEN_RE = re.compile(
 _COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
 _LINK_TARGET_RE = re.compile(r"\]\([^)]*\)")
 _INLINE_CODE_RE = re.compile(r"`[^`\n]*`")
+_LIST_MARKER_RE = re.compile(r"^[ \t]{0,3}\d{1,9}[.)](?=[ \t])", re.M)
 
 
 def _space_keeping_newlines(span: str) -> str:
@@ -151,7 +152,7 @@ def unkeyed_numbers(text: str, allowlist: dict[str, str]) -> list[str]:
 
     Removed before scanning (each span becomes one space, newlines kept): keyed
     and ignored annotation spans, other HTML comments, markdown link/image
-    targets, inline code, allowlisted phrases.
+    targets, inline code, ordered-list markers, allowlisted phrases.
     """
     return [tok for tok, _ in unkeyed_numbers_with_lines(text, allowlist)]
 
@@ -165,6 +166,7 @@ def unkeyed_numbers_with_lines(
     text = _blank(text, _COMMENT_RE)
     text = _blank(text, _LINK_TARGET_RE)
     text = _blank(text, _INLINE_CODE_RE)
+    text = _blank(text, _LIST_MARKER_RE)
     for phrase in allowlist:
         text = text.replace(phrase, _space_keeping_newlines(phrase))
     return [(m.group(0), _line_of(text, m.start())) for m in _TOKEN_RE.finditer(text)]
@@ -240,4 +242,14 @@ README_ALLOWLIST: dict[str, str] = {
     "the 1\u201310 scale": "scale range",
     "95% player-cluster bootstrap": "confidence level",
     "always answers 3": "scale value in an example, not a result",
+}
+
+
+RESULTS_KEY_FINDINGS_ALLOWLIST: dict[str, str] = {
+    "Table 1 lists stress as 1\u201310": "the paper's table number and the range it states, not a result",
+    "on a 1\u20135 scale": "response scale range",
+    "the data are 1\u20135": "response scale range; the observed range is checked in the Day-1 Go/No-Go",
+    "SD thresholds of 0.10 to 0.50": "analysis thresholds, a design choice",
+    'anchored at 3 = "normal"': "scale anchor",
+    "the 1\u201310 scale": "scale range",
 }
