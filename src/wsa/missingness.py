@@ -6,6 +6,8 @@ standard errors clustered by player. "No load recorded" is kept separate from "z
 
 from __future__ import annotations
 
+import inspect
+
 import numpy as np
 import pandas as pd
 import statsmodels.api as sm
@@ -57,6 +59,22 @@ def fit(table: pd.DataFrame) -> dict:
     }
 
 
+def _fit_vb_seeded(model, seed: int):
+    """Run ``model.fit_vb`` with a fixed seed on any supported statsmodels version.
+
+    statsmodels >= 0.15 takes ``rng``; 0.14 draws its start values from numpy's global RNG, so there the
+    global state is seeded for the call and restored afterwards.
+    """
+    if "rng" in inspect.signature(model.fit_vb).parameters:
+        return model.fit_vb(rng=seed)
+    state = np.random.get_state()
+    try:
+        np.random.seed(seed)
+        return model.fit_vb()
+    finally:
+        np.random.set_state(state)
+
+
 def fit_glmm(table: pd.DataFrame, seed: int = 0) -> dict:
     """Sensitivity model (deviation D3): random-intercept logistic regression with a Mundlak term.
 
@@ -80,7 +98,7 @@ def fit_glmm(table: pd.DataFrame, seed: int = 0) -> dict:
         {"player": "0 + C(player)"},
         data,
     )
-    res = model.fit_vb()
+    res = _fit_vb_seeded(model, seed)
     names = list(model.exog_names)
     k = names.index("load_within")
     mean, sd = float(res.fe_mean[k]), float(res.fe_sd[k])

@@ -84,7 +84,7 @@ def cmd_run(args) -> None:
     save_frame(eng, tables / "s2_exploratory_engagement.csv")
     plots.report_rate_by_engagement(eng, figs / "s2_exploratory_engagement.png", args.synthetic)
     s2["exploratory_engagement"] = eng.to_dict("records")
-    s2["glmm_sensitivity"] = missingness.fit_glmm(mtable)
+    s2["glmm_sensitivity"] = missingness.fit_glmm(mtable, seed=config.SEED)
     runlog.append(log, "S2_missingness", source, md5, s2)
 
     # S3
