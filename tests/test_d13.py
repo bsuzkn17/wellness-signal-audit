@@ -116,3 +116,35 @@ def test_no_exclusion_sensitivity_shape(grid):
         assert ((v >= 0) & (v <= 1)).all()
     nan_items = out[~out["item"].isin(config.SD_THRESHOLD_ITEMS)]
     assert nan_items["share_low_sd_all"].isna().all()
+
+
+# ---- Task 5: CLI `supplement` ----
+import json
+from pathlib import Path
+
+from wsa import cli
+
+D13_TABLES = [
+    "d13_skill_vs_7day_mean", "d13_same_row_h1", "d13_integer_forecasts", "d13_s5_influence",
+    "d13_s3_mixed_models", "d13_s3_icc_ci", "d13_no_exclusion_sensitivity",
+]
+
+
+def test_supplement_cli_on_synthetic(synth_dir, tmp_path):
+    root, _ = synth_dir
+    out = tmp_path / "out"
+    cli.main(["supplement", "--raw", str(root), "--out", str(out), "--synthetic", "--n-boot", "20"])
+    for name in D13_TABLES:
+        assert (out / "tables" / f"{name}.csv").exists(), name
+    assert privacy.check_output_dir(out) == []
+    last = json.loads((out / "run_log.jsonl").read_text().strip().splitlines()[-1])
+    assert last["step"] == "D13_supplement"
+    assert set(last["payload"]) == set(D13_TABLES)
+
+
+def test_supplement_refuses_wrong_md5(synth_dir, tmp_path):
+    root, _ = synth_dir
+    fake = tmp_path / "fake.zip"
+    fake.write_bytes(b"not the archive")
+    with pytest.raises(SystemExit, match="MD5"):
+        cli.main(["supplement", "--raw", str(root), "--out", str(tmp_path / "o"), "--archive", str(fake)])

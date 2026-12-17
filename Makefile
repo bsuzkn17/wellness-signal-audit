@@ -4,7 +4,7 @@ PY ?= python -m
 DATA ?= data
 OUT ?= results/repro
 
-.PHONY: test data gonogo analyze exploratory s5 all synthetic clean check
+.PHONY: test data gonogo analyze exploratory s5 supplement all synthetic clean check
 
 test:
 	pytest -q
@@ -26,7 +26,11 @@ exploratory:
 s5:
 	$(PY) wsa.cli s5 --raw $(DATA)/raw --archive $(DATA)/subjective.zip --out $(OUT) --approved
 
-all: test data gonogo analyze exploratory s5
+# D13 correctness patch: supplementary analyses
+supplement:
+	$(PY) wsa.cli supplement --raw $(DATA)/raw --archive $(DATA)/subjective.zip --out $(OUT)
+
+all: test data gonogo analyze exploratory s5 supplement
 
 synthetic:
 	$(PY) wsa.cli synth --out $(DATA)/synthetic
