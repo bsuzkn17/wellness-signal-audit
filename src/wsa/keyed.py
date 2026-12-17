@@ -25,7 +25,7 @@ _SPACED_MARKER_RE = re.compile(r"<!--\s+v(?::|-ignore:)")
 _SPACED_RE = re.compile(r"\d%?\s+$")
 
 _INT_TOL = 1e-9
-_RANGE_START_AFTER_RE = re.compile(r"[ \t]?\u2013[ \t]?[\u2212\-]?\d")
+_RANGE_START_AFTER_RE = re.compile(r"[ \t]?\u2013[ \t]?[\u2212\-]?\d[\d,]*(?:\.\d+)?%")
 _LOWER_AFTER_RE = re.compile(r"\s*,\s*[\u2212\-]?\d")
 _UPPER_AFTER_RE = re.compile(r"\s*[\])]")
 
@@ -43,11 +43,14 @@ class KeyedNumber:
 def _shorthand_position_ok(text: str, k: KeyedNumber) -> bool:
     """True if the bare number ``k`` stands where the percent shorthand is allowed.
 
-    Range start: an en dash (one optional space each side) and a number follow.
+    Range start: an en dash (one optional space each side) and a number with % follow.
+    Unset positions (``start`` or ``end`` < 0) fail closed.
     Interval lower bound: ``[`` or ``(`` precedes, ``, number`` follows.
     Interval upper bound: ``,`` precedes, ``]`` or ``)`` follows.
     "Precedes" is measured from ``k.start`` (before any sign), "follows" from ``k.end``.
     """
+    if k.start < 0 or k.end < 0:
+        return False
     if _RANGE_START_AFTER_RE.match(text, k.end):
         return True
     before = text[:k.start].rstrip()
@@ -258,7 +261,8 @@ def check_text(
             errors.append(
                 f"{k.key} (line {k.line + line_offset}): a number without % for a % "
                 f"format is allowed only as a range start (followed by '\u2013' and a "
-                f"number) or as an interval bound in [a, b] or (a, b); "
+                f"number with %) or as an interval bound, with [ or ( directly "
+                f"before the first number and ] or ) directly after the second; "
                 f"otherwise write it with %")
             continue
         try:

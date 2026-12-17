@@ -1,6 +1,13 @@
 """Edge behaviour of the keyed check (A1/A2)."""
 
-from wsa.keyed import check_text, format_value, matches, unkeyed_numbers_with_lines
+from wsa.keyed import (
+    KeyedNumber,
+    _shorthand_position_ok,
+    check_text,
+    format_value,
+    matches,
+    unkeyed_numbers_with_lines,
+)
 
 
 def test_check_text_inf_and_nan_with_integer_format_go_to_errors():
@@ -48,3 +55,7 @@ def test_line_offset_shifts_parse_errors():
 def test_unkeyed_lines_survive_multiline_comment():
     text = "<!-- a\nb -->\n7 and\n`c`\n8"
     assert unkeyed_numbers_with_lines(text, {}) == [("7", 3), ("8", 5)]
+
+
+def test_shorthand_position_fails_closed_for_unset_positions():
+    assert _shorthand_position_ok("x 5 y", KeyedNumber("5", "k", ".0%", 1)) is False

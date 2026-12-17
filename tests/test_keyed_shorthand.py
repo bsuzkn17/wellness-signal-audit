@@ -11,8 +11,9 @@ import pytest
 from wsa.keyed import check_text
 
 _MSG = ("a number without % for a % format is allowed only as a range start "
-        "(followed by '\u2013' and a number) or as an interval bound in [a, b] "
-        "or (a, b); otherwise write it with %")
+        "(followed by '\u2013' and a number with %) or as an interval bound, with "
+        "[ or ( directly before the first number and ] or ) directly after the "
+        "second; otherwise write it with %")
 
 _FRAGMENTS = ("a number without % for a % format", "otherwise write it with %")
 
@@ -71,3 +72,29 @@ def test_shorthand_error_names_key_and_shifted_line():
 
 def test_percent_token_unaffected():
     assert check_text("Share 31%<!--v:k:.0%--> x", {"k": 0.31}, {}).ok is True
+
+
+def test_range_end_without_percent_is_rejected():
+    cases = [
+        ("31<!--v:a:.0%-->\u201315<!--v:n:d--> players", {"a": 0.31, "n": 15}, "a"),
+        ("2<!--v:k:.0%-->\u20134<!--v-ignore: r-->", {"k": 0.02}, "k"),
+        ("2<!--v:k:.0%-->\u20134 players", {"k": 0.02}, "k"),
+    ]
+    for text, reg, key in cases:
+        r = check_text(text, reg, {})
+        shorthand = [e for e in r.errors if _FRAGMENTS[0] in e]
+        assert len(shorthand) == 1, text
+        assert shorthand[0].startswith(key + " "), text
+        assert r.mismatches == [], text
+
+
+def test_range_end_with_percent_still_accepted():
+    for text, reg in [
+        ("2<!--v:a:.0%-->\u20134%<!--v:b:.0%-->", {"a": 0.02, "b": 0.04}),
+        ("2<!--v:a:.0%--> \u2013 4%", {"a": 0.02}),
+        ("3.5<!--v:mn:.1%-->\u20138.9%", {"mn": 0.035}),
+    ]:
+        r = check_text(text, reg, {})
+        assert r.errors == [], text
+        assert r.mismatches == [], text
+        assert r.verified >= 1, text
