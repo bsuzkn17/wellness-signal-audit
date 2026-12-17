@@ -91,3 +91,31 @@ def test_check_text_value_error_goes_to_errors():
 def test_readme_allowlist_entries():
     assert len(README_ALLOWLIST) == 7
     assert README_ALLOWLIST["always answers 3"].startswith("scale value")
+
+
+from pathlib import Path  # noqa: E402
+
+from wsa.registry import build_registry  # noqa: E402
+
+RES = Path(__file__).resolve().parents[1] / "results" / "real"
+
+
+def test_registry_summary_leaves_and_derived():
+    r = build_registry(RES)
+    assert r["S1.players_total"] == 50 and r["S1.players_eligible"] == 49
+    assert abs(r["derived.s1.report_days"] - 17008) < 1e-9
+    assert abs(r["derived.s1.stress.n_low_sd"] - 15) < 1e-9
+    assert round(r["derived.s3.two_level.fatigue_soreness.r_between"], 2) == 0.86
+
+
+def test_registry_s4_keys():
+    r = build_registry(RES)
+    assert f"{r['derived.s4.v5.hgb.skill_vs_7day']:.1%}" == "3.5%"
+    assert f"{r['derived.s4.hgb.skill_vs_7day.max_v1_v5']:.1%}" == "8.9%"
+    assert f"{r['derived.h1.same_rows.v1_v5.hgb.gain_other']:.1%}" == "3.3%"
+
+
+def test_registry_has_no_nan():
+    import math
+
+    assert not any(isinstance(v, float) and math.isnan(v) for v in build_registry(RES).values())
