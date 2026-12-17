@@ -1,6 +1,7 @@
 """B6: the 'both schemes' S5 contrast must format identically under its V4 and V5 keys."""
 
 import importlib.util
+import re
 import shutil
 from pathlib import Path
 
@@ -42,7 +43,9 @@ def test_same_value_pair_missing_key_fails():
 
 def test_same_value_pair_label_is_number_free():
     label = ppc.RESULTS_SAME_VALUE_PAIRS[0][3]
-    assert label == "S5 contrast, 'under both schemes' in results.md section 0"
+    assert not re.search(r"\d\.\d", label)
+    assert "0.070" not in label
+    assert "\u2212" not in label
 
 
 def _diverged_root(tmp_path):
@@ -62,6 +65,7 @@ def test_check_keyed_results_fails_on_pair_divergence(tmp_path, monkeypatch):
     assert ok is False
     assert V5 in detail
     assert "same-value pair" in detail
+    assert "AGENTS.md rule 15" not in detail
 
 
 def test_pair_problem_comes_before_the_hint(tmp_path, monkeypatch):

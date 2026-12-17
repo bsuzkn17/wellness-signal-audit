@@ -15,6 +15,7 @@ def test_check_text_inf_and_nan_with_integer_format_go_to_errors():
 def test_inf_with_percent_format_is_a_mismatch():
     rep = check_text("5%<!--v:a:.1%-->", {"a": float("inf")}, {})
     assert rep.ok is False
+    assert rep.errors == []
     assert len(rep.mismatches) == 1
     assert rep.verified == 0
 

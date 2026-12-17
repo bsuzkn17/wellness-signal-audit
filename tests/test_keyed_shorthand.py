@@ -14,6 +14,8 @@ _MSG = ("a number without % for a % format is allowed only as a range start "
         "(followed by '\u2013' and a number) or as an interval bound in [a, b] "
         "or (a, b); otherwise write it with %")
 
+_FRAGMENTS = ("a number without % for a % format", "otherwise write it with %")
+
 _LOHI = {"lo": -0.015, "hi": 0.079}
 
 ACCEPT = [
@@ -36,6 +38,10 @@ REJECT = [
     "2<!--v:k:.0%--> to 4%",
     "31<!--v:k:.0%-->, x",
     "31<!--v:k:.0%-->",
+    "Of 49 players, 31<!--v:k:.0%--> answered",
+    "x, 31<!--v:k:.0%-->",
+    "(31<!--v:k:.0%-->, see below)",
+    "2<!--v:k:.0%-->  \u2013 4%",
 ]
 
 
@@ -52,7 +58,8 @@ def test_shorthand_rejected_outside_ranges(text):
     assert r.ok is False, text
     assert r.verified == 0, text
     assert len(r.errors) == 1, (text, r.errors)
-    assert _MSG in r.errors[0], (text, r.errors)
+    for frag in _FRAGMENTS:
+        assert frag in r.errors[0], (text, r.errors)
 
 
 def test_shorthand_error_names_key_and_shifted_line():
