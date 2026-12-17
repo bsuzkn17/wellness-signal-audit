@@ -25,7 +25,9 @@ _SPACED_MARKER_RE = re.compile(r"<!--\s+v(?::|-ignore:)")
 _SPACED_RE = re.compile(r"\d%?\s+$")
 
 _INT_TOL = 1e-9
-_RANGE_CONTEXT_RE = re.compile(r"\u2013|,[ \t]*[\u2212\-]?\d|\]")
+_RANGE_START_AFTER_RE = re.compile(r"[ \t]?\u2013[ \t]?[\u2212\-]?\d")
+_LOWER_AFTER_RE = re.compile(r"\s*,\s*[\u2212\-]?\d")
+_UPPER_AFTER_RE = re.compile(r"\s*[\])]")
 
 
 @dataclass(frozen=True)
@@ -35,6 +37,23 @@ class KeyedNumber:
     spec: str
     line: int
     end: int = -1
+    start: int = -1
+
+
+def _shorthand_position_ok(text: str, k: KeyedNumber) -> bool:
+    """True if the bare number ``k`` stands where the percent shorthand is allowed.
+
+    Range start: an en dash (one optional space each side) and a number follow.
+    Interval lower bound: ``[`` or ``(`` precedes, ``, number`` follows.
+    Interval upper bound: ``,`` precedes, ``]`` or ``)`` follows.
+    "Precedes" is measured from ``k.start`` (before any sign), "follows" from ``k.end``.
+    """
+    if _RANGE_START_AFTER_RE.match(text, k.end):
+        return True
+    before = text[:k.start].rstrip()
+    if before.endswith(("[", "(")) and _LOWER_AFTER_RE.match(text, k.end):
+        return True
+    return before.endswith(",") and bool(_UPPER_AFTER_RE.match(text, k.end))
 
 
 @dataclass(frozen=True)
@@ -65,7 +84,7 @@ def parse_annotations(
     for m in KEYED_RE.finditer(text):
         consumed.append(m.span())
         keyed.append(KeyedNumber(m.group(1), m.group(2), m.group(3),
-                                 _line_of(text, m.start()), m.end()))
+                                 _line_of(text, m.start()), m.end(), m.start(1)))
         if "--" in m.group(3) or m.group(3).endswith("-"):
             errors.append(_dash_error(_line_of(text, m.start())))
 
@@ -235,11 +254,12 @@ def check_text(
             unknown.append(k.key)
             continue
         if (k.spec.endswith("%") and not k.token.endswith("%")
-                and not _RANGE_CONTEXT_RE.match(text, k.end)):
+                and not _shorthand_position_ok(text, k)):
             errors.append(
                 f"{k.key} (line {k.line + line_offset}): a number without % for a % "
-                f"format is allowed only as a range start or an interval bound; "
-                f"write it with %")
+                f"format is allowed only as a range start (followed by '\u2013' and a "
+                f"number) or as an interval bound in [a, b] or (a, b); "
+                f"otherwise write it with %")
             continue
         try:
             expected = format_value(registry[k.key], k.spec)

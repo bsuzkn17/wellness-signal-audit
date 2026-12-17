@@ -6,8 +6,17 @@ from wsa.keyed import check_text, format_value, matches
 def test_check_text_inf_and_nan_with_integer_format_go_to_errors():
     for bad in (float("inf"), float("nan")):
         rep = check_text("5<!--v:a:d-->", {"a": bad}, {})
-        assert rep.ok is False
-        assert len(rep.errors) == 1
+        assert rep.ok is False, bad
+        assert len(rep.errors) == 1, bad
+        assert rep.mismatches == [], bad
+        assert rep.verified == 0, bad
+
+
+def test_inf_with_percent_format_is_a_mismatch():
+    rep = check_text("5%<!--v:a:.1%-->", {"a": float("inf")}, {})
+    assert rep.ok is False
+    assert len(rep.mismatches) == 1
+    assert rep.verified == 0
 
 
 def test_negative_zero_formats_with_sign():

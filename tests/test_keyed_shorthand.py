@@ -1,25 +1,65 @@
+"""Where a bare number (no ``%``) may stand for a ``%`` format (shorthand grammar v2).
+
+Accepted positions: a range start (en dash, optionally spaced, then a number),
+an interval lower bound (``[`` or ``(`` before, ``, number`` after) and an
+interval upper bound (``,`` before, ``]`` or ``)`` after). Everything else must
+be written with ``%``.
+"""
+
+import pytest
+
 from wsa.keyed import check_text
 
+_MSG = ("a number without % for a % format is allowed only as a range start "
+        "(followed by '\u2013' and a number) or as an interval bound in [a, b] "
+        "or (a, b); otherwise write it with %")
 
-def test_shorthand_rejected_outside_ranges():
-    for text in ("Share 31<!--v:k:.0%--> players", "31<!--v:k:.0%--> of 49 \u2013 x"):
-        r = check_text(text, {"k": 0.31}, {})
-        assert r.ok is False
-        assert r.verified == 0
-        assert len(r.errors) == 1
-        assert "allowed only as a range start or an interval bound" in r.errors[0]
+_LOHI = {"lo": -0.015, "hi": 0.079}
+
+ACCEPT = [
+    ("2<!--v:a:.0%-->\u20134%<!--v:b:.0%-->", {"a": 0.02, "b": 0.04}),
+    ("[\u22121.5<!--v:lo:.1%-->, 7.9<!--v:hi:.1%-->]", _LOHI),
+    ("3.5<!--v:mn:.1%-->\u20138.9%<!--v:mx:.1%-->", {"mn": 0.035, "mx": 0.089}),
+    ("2<!--v:a:.0%--> \u2013 4%<!--v:b:.0%-->", {"a": 0.02, "b": 0.04}),
+    ("[\u22121.5<!--v:lo:.1%--> , 7.9<!--v:hi:.1%-->]", _LOHI),
+    ("(\u22121.5<!--v:lo:.1%-->, 7.9<!--v:hi:.1%-->)", _LOHI),
+    ("[\u22121.5<!--v:lo:.1%-->,\n7.9<!--v:hi:.1%-->]", _LOHI),
+    ("[ \u22121.5<!--v:lo:.1%-->, 7.9<!--v:hi:.1%--> ]", _LOHI),
+]
+
+REJECT = [
+    "Share 31<!--v:k:.0%--> players",
+    "31<!--v:k:.0%--> of 49 \u2013 x",
+    "31<!--v:k:.0%-->, 15 players",
+    "31<!--v:k:.0%-->\u2013a",
+    "[31<!--v:k:.0%-->](#x)",
+    "2<!--v:k:.0%--> to 4%",
+    "31<!--v:k:.0%-->, x",
+    "31<!--v:k:.0%-->",
+]
 
 
-def test_shorthand_allowed_in_ranges_and_intervals():
-    cases = [
-        ("2<!--v:a:.0%-->\u20134%<!--v:b:.0%-->", {"a": 0.02, "b": 0.04}),
-        ("[\u22121.5<!--v:lo:.1%-->, 7.9<!--v:hi:.1%-->]", {"lo": -0.015, "hi": 0.079}),
-        ("3.5<!--v:mn:.1%-->\u20138.9%<!--v:mx:.1%-->", {"mn": 0.035, "mx": 0.089}),
-    ]
-    for text, reg in cases:
-        r = check_text(text, reg, {})
-        assert r.ok is True, (text, r)
-        assert r.verified == len(reg)
+@pytest.mark.parametrize("text,reg", ACCEPT)
+def test_shorthand_allowed_in_ranges_and_intervals(text, reg):
+    r = check_text(text, reg, {})
+    assert r.ok is True, (text, r)
+    assert r.verified == len(reg), (text, r)
+
+
+@pytest.mark.parametrize("text", REJECT)
+def test_shorthand_rejected_outside_ranges(text):
+    r = check_text(text, {"k": 0.31}, {})
+    assert r.ok is False, text
+    assert r.verified == 0, text
+    assert len(r.errors) == 1, (text, r.errors)
+    assert _MSG in r.errors[0], (text, r.errors)
+
+
+def test_shorthand_error_names_key_and_shifted_line():
+    r = check_text("a\nShare 31<!--v:k:.0%--> players", {"k": 0.31}, {}, line_offset=10)
+    assert r.errors == [f"k (line 12): {_MSG}"]
+    r = check_text("Share 31<!--v:k:.0%--> players", {"k": 0.31}, {}, line_offset=10)
+    assert r.errors[0].startswith("k (line 11): ")
 
 
 def test_percent_token_unaffected():
