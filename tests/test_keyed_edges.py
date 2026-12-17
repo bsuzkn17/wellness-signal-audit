@@ -58,4 +58,8 @@ def test_unkeyed_lines_survive_multiline_comment():
 
 
 def test_shorthand_position_fails_closed_for_unset_positions():
-    assert _shorthand_position_ok("x 5 y", KeyedNumber("5", "k", ".0%", 1)) is False
+    k = KeyedNumber("5", "k", ".0%", 1)
+    assert _shorthand_position_ok("x 5 y", k) is False
+    # re.match clamps a negative pos to 0, so without the guard a text that starts
+    # with a range-end shape would be accepted.
+    assert _shorthand_position_ok("\u20134% x", k) is False
