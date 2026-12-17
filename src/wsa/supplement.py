@@ -1,7 +1,23 @@
-"""D13 supplementary S4 metrics: paired CIs vs the 7-day mean, same-row H1 comparison, integer forecasts.
+"""D13 supplementary analyses (exploratory; deviation D13 in analysis_plan.md).
 
-All inputs are prediction frames from `ladder.run_predictions(..., keep_date=True)`; outputs are
-aggregate tables with no player column.
+Seven analyses, each returning an aggregate table with no player column:
+
+S4 (inputs: prediction frames from `ladder.run_predictions(..., keep_date=True)`)
+- `paired_skill`: skill of ridge and gradient boosting over the 7-day mean, with paired
+  player-cluster bootstrap 95% CIs.
+- `same_row_comparison`: MAE change from V1 to another scheme on the rows both predict (H1).
+- `integer_forecasts`: forecasts rounded to the integer 1-10 scale; MAE, exact and +-1 hit rates.
+
+S5 (inputs: S4 prediction frames and the S5 entropy groups)
+- `s5_influence`: leave-one-player-out influence on gradient boosting's skill over the 7-day
+  mean in the low and high groups, and the skill without the k most influential players.
+
+S3 and S1 (inputs: the daily wellness grid; the CLI passes only eligible players to the first two)
+- `mixed_models_all`: within-player slope of readiness on every other item, random intercept
+  and random intercept + slope.
+- `icc_bootstrap`: ICC(1) per item with player-cluster bootstrap 95% CIs.
+- `no_exclusion_sensitivity`: low-within-SD share and ICC(1) for eligible players vs all players
+  (the pre-specified "no exclusion" sensitivity).
 """
 
 from __future__ import annotations
