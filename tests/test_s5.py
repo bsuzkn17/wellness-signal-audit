@@ -41,12 +41,22 @@ def test_stratified_metrics_shape_and_no_ids(grid, daily_load, groups):
     assert v5.loc["low", "mae_B2_persistence"] < v5.loc["high", "mae_B2_persistence"]
 
 
-def test_real_run_requires_approval(synth_dir, tmp_path):
+def test_real_run_requires_approval(synth_dir, tmp_path, monkeypatch):
+    import wsa.config
+    import wsa.io
+
     root, _ = synth_dir
     fake = tmp_path / "subjective.zip"
     fake.write_bytes(b"x")
-    with pytest.raises(SystemExit):
+    # MD5 check passes, so the run must reach the --approved gate
+    monkeypatch.setattr(wsa.config, "ARCHIVE_MD5", wsa.io.md5sum(fake))
+    with pytest.raises(SystemExit, match="needs --approved"):
         cli.main(["s5", "--raw", str(root), "--out", str(tmp_path / "o"), "--archive", str(fake)])
+    # A different file fails the MD5 check before the approval gate
+    other = tmp_path / "other.zip"
+    other.write_bytes(b"y")
+    with pytest.raises(SystemExit, match="MD5"):
+        cli.main(["s5", "--raw", str(root), "--out", str(tmp_path / "o2"), "--archive", str(other)])
 
 
 def test_s5_cli_on_synthetic(synth_dir, tmp_path):
