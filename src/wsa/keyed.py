@@ -26,8 +26,10 @@ _SPACED_RE = re.compile(r"\d%?\s+$")
 
 _INT_TOL = 1e-9
 _RANGE_START_AFTER_RE = re.compile(r"[ \t]?\u2013[ \t]?[\u2212\-]?\d[\d,]*(?:\.\d+)?%")
-_LOWER_AFTER_RE = re.compile(r"\s*,\s*[\u2212\-]?\d")
+_BOUND = r"[\u2212\-]?\d[\d,]*(?:\.\d+)?%?(?:<!--v[^>]*-->)?"
+_LOWER_AFTER_RE = re.compile(r"\s*,\s*" + _BOUND + r"\s*[\])]")
 _UPPER_AFTER_RE = re.compile(r"\s*[\])]")
+_UPPER_BEFORE_RE = re.compile(r"[\[(]\s*" + _BOUND + r"\s*,\s*$")
 
 
 @dataclass(frozen=True)
@@ -45,8 +47,9 @@ def _shorthand_position_ok(text: str, k: KeyedNumber) -> bool:
 
     Range start: an en dash (one optional space each side) and a number with % follow.
     Unset positions (``start`` or ``end`` < 0) fail closed.
-    Interval lower bound: ``[`` or ``(`` precedes, ``, number`` follows.
-    Interval upper bound: ``,`` precedes, ``]`` or ``)`` follows.
+    Interval lower bound: ``[`` or ``(`` precedes; ``, number`` and then ``]`` or ``)`` follow.
+    Interval upper bound: ``[`` or ``(`` and ``number ,`` precede; ``]`` or ``)`` follows.
+    Either bound therefore needs a closed interval of exactly two numbers.
     "Precedes" is measured from ``k.start`` (before any sign), "follows" from ``k.end``.
     """
     if k.start < 0 or k.end < 0:
@@ -56,7 +59,8 @@ def _shorthand_position_ok(text: str, k: KeyedNumber) -> bool:
     before = text[:k.start].rstrip()
     if before.endswith(("[", "(")) and _LOWER_AFTER_RE.match(text, k.end):
         return True
-    return before.endswith(",") and bool(_UPPER_AFTER_RE.match(text, k.end))
+    return (bool(_UPPER_BEFORE_RE.search(text[:k.start]))
+            and bool(_UPPER_AFTER_RE.match(text, k.end)))
 
 
 @dataclass(frozen=True)

@@ -98,3 +98,20 @@ def test_range_end_with_percent_still_accepted():
         assert r.errors == [], text
         assert r.mismatches == [], text
         assert r.verified >= 1, text
+
+
+_OPEN_INTERVALS = [
+    "(31<!--v:k:.0%-->, 15<!--v:n:d--> players)",
+    "(n = 50<!--v:N:d-->, 31<!--v:k:.0%-->)",
+    "(of 50<!--v:N:d--> players, 31<!--v:k:.0%-->)",
+]
+
+
+@pytest.mark.parametrize("text", _OPEN_INTERVALS)
+def test_interval_bound_needs_a_closed_two_number_interval(text):
+    r = check_text(text, {"k": 0.31, "n": 15, "N": 50}, {})
+    assert r.ok is False, text
+    assert len(r.errors) == 1, (text, r.errors)
+    assert r.errors[0].startswith("k (line 1): "), (text, r.errors)
+    for frag in _FRAGMENTS:
+        assert frag in r.errors[0], (text, r.errors)
