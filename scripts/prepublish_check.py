@@ -240,7 +240,7 @@ def results_key_findings_line_offset(results_text: str) -> int:
     return results_text.count("\n", 0, m.start(1)) if m else 0
 
 
-def _keyed_section_check(section: str, line_offset: int, allowlist: dict[str, str], doc: str):
+def _keyed_section_check(section: str, line_offset: int, allowlist: dict[str, str], doc: str) -> tuple[bool, str]:
     """Shared body of the keyed-number checks: every number in `section` is keyed or exempt with a reason."""
     from wsa.keyed import check_text
     from wsa.registry import build_registry

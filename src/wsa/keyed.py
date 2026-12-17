@@ -136,7 +136,7 @@ _TOKEN_RE = re.compile(
 _COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
 _LINK_TARGET_RE = re.compile(r"\]\([^)]*\)")
 _INLINE_CODE_RE = re.compile(r"`[^`\n]*`")
-_LIST_MARKER_RE = re.compile(r"^[ \t]{0,3}\d{1,9}[.)](?=[ \t])", re.M)
+_LIST_MARKER_RE = re.compile(r"^(\d{1,9})[.)](?=[ \t])")
 
 
 def _space_keeping_newlines(span: str) -> str:
@@ -145,6 +145,26 @@ def _space_keeping_newlines(span: str) -> str:
 
 def _blank(text: str, pattern: "re.Pattern[str]") -> str:
     return pattern.sub(lambda m: _space_keeping_newlines(m.group(0)), text)
+
+
+def _blank_list_markers(text: str) -> str:
+    """Blank real ordered-list markers only (positions and newlines kept).
+
+    A marker is exempt only when its line has no indentation and its number is 1
+    (a list start) or one more than the previously exempted marker. Anything else
+    (indented, mid-paragraph ``12.``, out-of-sequence) renders as visible text.
+    """
+    out = []
+    prev: int | None = None
+    for line in text.split("\n"):
+        m = _LIST_MARKER_RE.match(line)
+        if m:
+            n = int(m.group(1))
+            if n == 1 or (prev is not None and n == prev + 1):
+                prev = n
+                line = " " + line[m.end():]
+        out.append(line)
+    return "\n".join(out)
 
 
 def unkeyed_numbers(text: str, allowlist: dict[str, str]) -> list[str]:
@@ -166,7 +186,7 @@ def unkeyed_numbers_with_lines(
     text = _blank(text, _COMMENT_RE)
     text = _blank(text, _LINK_TARGET_RE)
     text = _blank(text, _INLINE_CODE_RE)
-    text = _blank(text, _LIST_MARKER_RE)
+    text = _blank_list_markers(text)
     for phrase in allowlist:
         text = text.replace(phrase, _space_keeping_newlines(phrase))
     return [(m.group(0), _line_of(text, m.start())) for m in _TOKEN_RE.finditer(text)]

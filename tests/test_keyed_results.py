@@ -1,14 +1,34 @@
-"""Registry keys for the results.md key findings (S5)."""
+"""Keyed numbers in docs/results.md section 0.
+
+Covers the S5 registry keys, the list-marker exemption of the coverage scan, the
+results.md allowlists, the real section passing, seeded mutations, and the
+prepublish check (counts, line offsets, missing section, dormant allowlist phrases).
+"""
+import importlib.util
 import shutil
 from pathlib import Path
 
 import pandas as pd
 import pytest
 
-from wsa.keyed import format_value
+from wsa.keyed import (
+    README_ALLOWLIST,
+    RESULTS_KEY_FINDINGS_ALLOWLIST,
+    check_text,
+    format_value,
+    unkeyed_numbers,
+    unkeyed_numbers_with_lines,
+)
 from wsa.registry import build_registry
 
-RES = Path(__file__).resolve().parents[1] / "results/real"
+ROOT = Path(__file__).resolve().parents[1]
+RES = ROOT / "results/real"
+RESULTS = ROOT / "docs/results.md"
+
+_spec = importlib.util.spec_from_file_location(
+    "prepublish_check", ROOT / "scripts" / "prepublish_check.py")
+prepublish_check = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(prepublish_check)
 
 
 def test_registry_s5_keys():
@@ -35,36 +55,27 @@ def test_registry_s5_missing_row_raises(tmp_path):
         build_registry(dst)
 
 
-from wsa.keyed import (  # noqa: E402
-    RESULTS_KEY_FINDINGS_ALLOWLIST,
-    unkeyed_numbers,
-    unkeyed_numbers_with_lines,
-)
-
-
 def test_list_markers_exempt_but_line_start_numbers_kept():
-    assert unkeyed_numbers("1. **A** has 31% x\n2) b\n   3. c", {}) == ["31%"]
+    assert unkeyed_numbers("1. **A** has 31% x\n2) b\n   3. c", {}) == ["31%", "3"]
     assert unkeyed_numbers("0.86 is r\n2.5x faster\n12.\nRatio 2. Then", {}) == [
         "0.86", "2.5", "12", "2"]
     assert unkeyed_numbers_with_lines("1. a\n2. b 7%", {}) == [("7%", 2)]
 
 
+@pytest.mark.parametrize("text,expected", [
+    ("- a\n  12. b", ["12"]),
+    ("1. a\n   12. b", ["12"]),
+    ("text\n12. b", ["12"]),
+    ("1. a\n2. b\n4. c", ["4"]),
+    ("1. a\n2. b\n1. c\n2. d", []),
+])
+def test_list_marker_exemption_only_for_real_markers(text, expected):
+    assert unkeyed_numbers(text, {}) == expected
+
+
 def test_results_allowlist_entries():
     assert len(RESULTS_KEY_FINDINGS_ALLOWLIST) == 6
     assert all(r.strip() for r in RESULTS_KEY_FINDINGS_ALLOWLIST.values())
-
-
-import importlib.util  # noqa: E402
-
-from wsa.keyed import check_text  # noqa: E402
-
-ROOT = Path(__file__).resolve().parents[1]
-RESULTS = ROOT / "docs/results.md"
-
-_spec = importlib.util.spec_from_file_location(
-    "prepublish_check", ROOT / "scripts" / "prepublish_check.py")
-prepublish_check = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(prepublish_check)
 
 
 def _section() -> str:
@@ -90,6 +101,7 @@ def _swap_values(s: str) -> str:
     (lambda s: s.replace("S2.coef_log_load_prev", "S2.does_not_exist", 1), "unknown_keys",
      ["S2.does_not_exist"]),
     (lambda s: s.replace("1. ", "1. In 12% of nights. ", 1), "unkeyed", ["12%"]),
+    (lambda s: s.replace("\n3. ", "\n   12. more\n3. ", 1), "unkeyed", ["12"]),
 ])
 def test_results_seeded_mutations_fail(mutate, field, expected):
     base = _section()
@@ -120,3 +132,43 @@ def test_results_failure_names_results_md_line():
     ok, detail = prepublish_check._keyed_section_check("x 12%\n", 10, {}, "results.md")
     assert ok is False
     assert "unkeyed number 12% (results.md line 11)" in detail
+
+
+def _results_fake_root(tmp_path, results_md: str) -> Path:
+    (tmp_path / "results").symlink_to(ROOT / "results", target_is_directory=True)
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs/results.md").write_text(results_md, encoding="utf-8")
+    return tmp_path
+
+
+def test_check_keyed_results_reports_true_file_line(tmp_path, monkeypatch):
+    md = ("# T\n\nintro\n\n## 0. Key findings\n\n"
+          "1. first 49<!--v:S1.players_eligible:d-->\n"
+          "2. stray 50 here\n\n## 1. Next\n")
+    assert md.splitlines()[7] == "2. stray 50 here"  # file line 8
+    monkeypatch.setattr(prepublish_check, "ROOT", _results_fake_root(tmp_path, md))
+    ok, detail = prepublish_check.check_keyed_results()
+    assert not ok
+    assert "unkeyed number 50 (results.md line 8)" in detail
+
+
+def test_check_keyed_results_missing_section(tmp_path, monkeypatch):
+    md = "# T\n\n## 1. Next\n\ntext 5\n"
+    monkeypatch.setattr(prepublish_check, "ROOT", _results_fake_root(tmp_path, md))
+    ok, detail = prepublish_check.check_keyed_results()
+    assert not ok
+    assert detail == "results.md has no '## 0. Key findings' section"
+
+
+def test_results_allowlist_phrases_each_occur_once_in_section():
+    section = _section()
+    for phrase in RESULTS_KEY_FINDINGS_ALLOWLIST:
+        assert section.count(phrase) == 1, phrase
+
+
+def test_readme_allowlist_phrases_occur_in_readme_key_findings():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    section = prepublish_check.key_findings_section(readme)
+    assert section is not None
+    for phrase in README_ALLOWLIST:
+        assert phrase in section, phrase
