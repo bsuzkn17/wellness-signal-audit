@@ -269,6 +269,28 @@ def check_keyed_readme():
     return _keyed_section_check(section, key_findings_line_offset(readme), README_ALLOWLIST, "README")
 
 
+RESULTS_SAME_VALUE_PAIRS = (
+    ("derived.s5.v4.hgb.contrast_low_minus_high", "derived.s5.v5.hgb.contrast_low_minus_high", ".3f",
+     "\u22120.070 under both schemes"),
+)
+
+
+def same_value_pair_problems(registry, pairs) -> list[str]:
+    """Problems for sentences that quote one number for two keys: a missing key or differing formatted values."""
+    from wsa.keyed import format_value
+
+    problems = []
+    for k1, k2, spec, sentence in pairs:
+        missing = [k for k in (k1, k2) if k not in registry]
+        if missing:
+            problems += [f"same-value pair: {k} missing from registry" for k in missing]
+            continue
+        v1, v2 = format_value(registry[k1], spec), format_value(registry[k2], spec)
+        if v1 != v2:
+            problems.append(f"same-value pair ({sentence}): {k1} gives {v1!r} but {k2} gives {v2!r}")
+    return problems
+
+
 def check_keyed_results():
     """Every number in results.md section 0 is keyed to a committed result (or exempt with a reason)."""
     from wsa.keyed import RESULTS_KEY_FINDINGS_ALLOWLIST
@@ -277,8 +299,14 @@ def check_keyed_results():
     section = results_key_findings_section(results)
     if section is None:
         return False, "results.md has no '## 0. Key findings' section"
-    return _keyed_section_check(section, results_key_findings_line_offset(results),
-                                RESULTS_KEY_FINDINGS_ALLOWLIST, "results.md")
+    from wsa.registry import build_registry
+
+    ok, detail = _keyed_section_check(section, results_key_findings_line_offset(results),
+                                      RESULTS_KEY_FINDINGS_ALLOWLIST, "results.md")
+    pair = same_value_pair_problems(build_registry(ROOT / "results/real"), RESULTS_SAME_VALUE_PAIRS)
+    if not pair:
+        return ok, detail
+    return False, ("" if ok else detail + "; ") + "; ".join(pair)
 
 
 def check_tests():
