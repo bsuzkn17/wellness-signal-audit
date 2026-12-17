@@ -119,3 +119,85 @@ def test_registry_has_no_nan():
     import math
 
     assert not any(isinstance(v, float) and math.isnan(v) for v in build_registry(RES).values())
+
+
+# ---- Task 4: the real README, seeded mutations, and the pre-publication check ----
+
+import importlib.util
+from pathlib import Path
+
+from wsa.keyed import README_ALLOWLIST, check_text
+from wsa.registry import build_registry
+
+_ROOT = Path(__file__).resolve().parents[1]
+_spec = importlib.util.spec_from_file_location("prepublish_check", _ROOT / "scripts" / "prepublish_check.py")
+prepublish_check = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(prepublish_check)
+
+_RES = _ROOT / "results" / "real"
+
+
+def _section() -> str:
+    return prepublish_check.key_findings_section((_ROOT / "README.md").read_text(encoding="utf-8"))
+
+
+def _check(text: str):
+    return check_text(text, build_registry(_RES), README_ALLOWLIST)
+
+
+def test_real_readme_passes():
+    report = _check(_section())
+    assert report.ok, report
+
+
+def _m_changed(s):
+    assert "31%<!--v:" in s
+    return s.replace("31%<!--v:", "30%<!--v:", 1)
+
+
+def _m_wrong_quantity(s):
+    return s.replace("S1.items.stress.share_within_sd_lt_0.25", "S1.items.mood.share_within_sd_lt_0.25", 1)
+
+
+def _m_deleted_comment(s):
+    return s.replace("<!--v:S1.players_eligible:d-->", "", 1)
+
+
+def _m_unknown_key(s):
+    return s.replace("S1.players_total", "S1.does_not_exist", 1)
+
+
+def _m_new_number(s):
+    return s + " Stress was 50 days."
+
+
+@pytest.mark.parametrize("mutate, field, expected", [
+    (_m_changed, "mismatches", 1),
+    (_m_wrong_quantity, "mismatches", 1),
+    (_m_deleted_comment, "unkeyed", ["49"]),
+    (_m_unknown_key, "unknown_keys", ["S1.does_not_exist"]),
+    (_m_new_number, "unkeyed", ["50"]),
+], ids=["changed-number", "wrong-quantity", "deleted-comment", "unknown-key", "new-unkeyed-number"])
+def test_seeded_mutations_fail(mutate, field, expected):
+    base = _section()
+    assert _check(base).ok
+    mutated = mutate(base)
+    assert mutated != base
+    report = _check(mutated)
+    assert not report.ok
+    got = getattr(report, field)
+    if isinstance(expected, int):
+        assert len(got) == expected
+    else:
+        assert got == expected
+
+
+def test_old_check_ignores_comment_digits():
+    text = "## Key findings\n- 31%<!--v:S1.items.stress.share_within_sd_lt_0.25:.0%-->\n"
+    assert prepublish_check.readme_numbers_missing(text, "31%") == []
+
+
+def test_check_keyed_readme_reports_counts():
+    ok, detail = prepublish_check.check_keyed_readme()
+    assert ok, detail
+    assert detail == "25 keyed numbers verified, 1 exempt with reason"

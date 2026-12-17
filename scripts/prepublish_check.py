@@ -202,7 +202,7 @@ def key_findings_section(readme_text: str) -> str | None:
 
 def readme_numbers_missing(readme_text: str, results_text: str) -> list[str]:
     """Numbers in the README '## Key findings' section that do not appear in results.md as whole, signed numbers."""
-    section = key_findings_section(readme_text) or ""
+    section = re.sub(r"<!--.*?-->", "", key_findings_section(readme_text) or "", flags=re.S)
     missing: list[str] = []
     for tok in NUMBER_RE.findall(section):
         if re.fullmatch(r"\d", tok):
@@ -221,6 +221,22 @@ def check_readme_numbers():
     return not missing, "all key-finding numbers appear in results.md" if not missing else f"not in results.md: {missing}"
 
 
+def check_keyed_readme():
+    """Every number in the README key findings is keyed to a committed result (or exempt with a reason)."""
+    from wsa.keyed import README_ALLOWLIST, check_text
+    from wsa.registry import build_registry
+
+    section = key_findings_section((ROOT / "README.md").read_text(encoding="utf-8"))
+    if section is None:
+        return False, "README has no '## Key findings' section"
+    report = check_text(section, build_registry(ROOT / "results/real"), README_ALLOWLIST)
+    if report.ok:
+        return True, f"{report.verified} keyed numbers verified, {len(report.ignored)} exempt with reason"
+    problems = ([f"mismatch: {m}" for m in report.mismatches] + [f"unknown key: {k}" for k in report.unknown_keys]
+                + [f"unkeyed number: {u}" for u in report.unkeyed] + [f"annotation error: {e}" for e in report.errors])
+    return False, "; ".join(problems)
+
+
 def check_tests():
     r = subprocess.run([sys.executable, "-m", "pytest", "-q"], cwd=ROOT, capture_output=True, text=True)
     last = (r.stdout.strip().splitlines() or ["?"])[-1]
@@ -236,7 +252,8 @@ def main() -> int:
               ("Privacy scan", lambda: check_privacy(files)),
               ("Required files", lambda: check_required_files(files)),
               ("Numbers in results.md", check_numbers),
-              ("Numbers in README key findings", check_readme_numbers)]
+              ("Numbers in README key findings", check_readme_numbers),
+              ("Keyed numbers in README key findings", check_keyed_readme)]
     if not args.no_tests:
         checks.append(("Tests", check_tests))
     ok_all = True
