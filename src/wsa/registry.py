@@ -90,4 +90,15 @@ def build_registry(results_dir: Path) -> dict[str, float]:
     row = _row(h1, f"{p}.gain_base", base="V1", scheme="V5", method="M2_hgb")
     reg[f"{p}.gain_base"] = float(row["skill_vs_ref_base"])
     reg[f"{p}.gain_other"] = float(row["skill_vs_ref_other"])
+
+    s5c = pd.read_csv(tables / "s5_contrast.csv")
+    for v in ("V4", "V5"):
+        k = f"derived.s5.{v.lower()}.hgb.contrast_low_minus_high"
+        reg[k] = float(_row(s5c, k, scheme=v)["skill_M2_vs_B3_low_minus_high"])
+    s5g = pd.read_csv(tables / "s5_groups.csv")
+    reg["derived.s5.groups.mean_size"] = float(s5g["size"].mean())
+    infl = pd.read_csv(tables / "d13_s5_influence.csv")
+    for v in ("V4", "V5"):
+        k = f"derived.s5.influence.{v.lower()}.high.skill_without_top_k"
+        reg[k] = float(_row(infl, k, scheme=v, group="high")["skill_without_top_k"])
     return reg
