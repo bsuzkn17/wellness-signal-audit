@@ -184,7 +184,14 @@ def check_numbers():
     return not problems, f"{n} numbers match the result tables" if not problems else "; ".join(problems)
 
 
-NUMBER_RE = re.compile(r"\d+(?:[.,]\d+)*(?:\u2013\d+(?:\.\d+)?)?%?")
+# Optional minus sign (U+2212 or "-") when it is not part of a word such as "7-day" or "1e-10".
+NUMBER_RE = re.compile(r"(?:(?<![\w.])[\u2212-])?\d+(?:[.,]\d+)*(?:\u2013\d+(?:\.\d+)?)?%?")
+
+
+def _number_in(token: str, text: str) -> bool:
+    """True if `token` occurs in `text` as a whole number: not inside a longer number and with the same sign."""
+    pattern = r"(?<![\d.,\u2212-])" + re.escape(token) + r"(?![\d]|[.,]\d)"
+    return re.search(pattern, text) is not None
 
 
 def key_findings_section(readme_text: str) -> str | None:
@@ -194,13 +201,13 @@ def key_findings_section(readme_text: str) -> str | None:
 
 
 def readme_numbers_missing(readme_text: str, results_text: str) -> list[str]:
-    """Numbers in the README '## Key findings' section that do not appear verbatim in results.md."""
+    """Numbers in the README '## Key findings' section that do not appear in results.md as whole, signed numbers."""
     section = key_findings_section(readme_text) or ""
     missing: list[str] = []
     for tok in NUMBER_RE.findall(section):
         if re.fullmatch(r"\d", tok):
             continue
-        if tok not in results_text and tok not in missing:
+        if not _number_in(tok, results_text) and tok not in missing:
             missing.append(tok)
     return missing
 

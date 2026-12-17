@@ -226,7 +226,11 @@ def _mixed_fit(d: pd.DataFrame, outcome: str, re_formula: str | None):
 
 
 def mixed_models_all(data: pd.DataFrame, outcome: str = "readiness") -> pd.DataFrame:
-    """Within-player slope of `outcome` on every other wellness item: random intercept and random intercept + slope."""
+    """Within-player slope of `outcome` on every other wellness item: random intercept and random intercept + slope.
+
+    The random-intercept model is the pre-specified one (as in `decompose.mixed_model`); if it fails, the error is
+    raised. Only the supplementary random-slope fit falls back to NaN when it cannot be estimated.
+    """
     rows = []
     for predictor in config.WELLNESS_ITEMS:
         if predictor == outcome:
@@ -235,12 +239,10 @@ def mixed_models_all(data: pd.DataFrame, outcome: str = "readiness") -> pd.DataF
         d["between"] = d.groupby("player")[predictor].transform("mean")
         d["within"] = d[predictor] - d["between"]
         row = {"predictor": predictor, "n_obs": int(len(d)), "n_players": int(d["player"].nunique())}
-        try:
-            res = _mixed_fit(d, outcome, None)
-            ci = res.conf_int()
-            row.update(beta_within=float(res.params["within"]), ci_lo=float(ci.loc["within", 0]), ci_hi=float(ci.loc["within", 1]))
-        except Exception:
-            row.update(beta_within=np.nan, ci_lo=np.nan, ci_hi=np.nan)
+        # Pre-specified random-intercept model: a failure must surface, not become NaN.
+        res = _mixed_fit(d, outcome, None)
+        ci = res.conf_int()
+        row.update(beta_within=float(res.params["within"]), ci_lo=float(ci.loc["within", 0]), ci_hi=float(ci.loc["within", 1]))
         try:
             res = _mixed_fit(d, outcome, "~within")
             ci = res.conf_int()
@@ -294,7 +296,13 @@ def icc_bootstrap(data: pd.DataFrame, n_boot: int = config.N_BOOTSTRAP, seed: in
 
 
 def no_exclusion_sensitivity(grid: pd.DataFrame, min_reports: int = config.MIN_REPORTS_PER_PLAYER) -> pd.DataFrame:
-    """Low-within-SD share and ICC(1) per item for eligible players vs all players (no 30-report exclusion)."""
+    """Low-within-SD share and ICC(1) per item for eligible players vs all players (no 30-report exclusion).
+
+    `n_players_eligible` / `n_players_all` count players in each set (the same for every item). The low-SD share
+    is computed over players with at least 2 reports on that item (`audit.summarize` keeps players with fewer
+    reports in the denominator; for the eligible set the two agree unless an eligible player has <2 reports on an
+    item). ICC(1) uses every player with at least one report on the item.
+    """
     from . import audit
     from .decompose import icc1
 

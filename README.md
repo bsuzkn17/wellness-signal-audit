@@ -22,7 +22,7 @@ From 50 players in two teams over two seasons (17,008 report days). Details, int
 ## Status
 
 - [x] Pre-specified analysis plan, agent guardrails ([`AGENTS.md`](AGENTS.md))
-- [x] Pipeline, 52 tests, known-answer checks on synthetic data with planted effects
+- [x] Pipeline, 58 tests, known-answer checks on synthetic data with planted effects
 - [x] Day-1 Go/No-Go on the real archive (GO)
 - [x] Results on real data: [`docs/results.md`](docs/results.md), outputs in `results/real/`
 - [x] S5 (does response variability change forecast skill?): specified as deviation D7 after S1–S4 had been seen but before it was run, approved by the owner (D11) and run on the real data; the primary comparison is inconclusive ([`docs/results.md`](docs/results.md), Section 6)
@@ -51,7 +51,7 @@ SoccerMon subjective archive only (`subjective.zip`, 705.8 kB, Zenodo record 100
 
 ```bash
 pip install -e ".[dev]"
-pytest                                                      # 52 tests; about 2 min, up to 10 min on small machines
+pytest                                                      # 58 tests; about 2 min, up to 10 min on small machines
 
 # real data (needs network access to zenodo.org); write to a new folder to keep the committed results intact
 python -m wsa.cli download       --dest data
