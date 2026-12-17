@@ -154,3 +154,154 @@ def integer_forecasts(
                 }
             )
     return pd.DataFrame(rows)
+
+
+def s5_influence(
+    preds: pd.DataFrame,
+    groups: pd.DataFrame,
+    schemes: tuple[str, ...] = ("V4", "V5"),
+    model: str = "M2_hgb",
+    ref: str = "B3_lag_mean",
+    k: int = 2,
+) -> pd.DataFrame:
+    """Leave-one-player-out influence on the pooled skill of `model` vs `ref` within the low/high entropy groups."""
+    rows = []
+    for scheme in schemes:
+        g_s = preds[preds["scheme"] == scheme]
+        if g_s.empty or model not in g_s.columns or g_s[model].isna().all():
+            continue
+        for grp in ("low", "high"):
+            members = groups.loc[groups["group"] == grp, "player"]
+            g = g_s[g_s["player"].isin(members)]
+            if g.empty:
+                continue
+            e_m = (g["y"] - g[model]).abs().groupby(g["player"]).sum()
+            e_r = (g["y"] - g[ref]).abs().groupby(g["player"]).sum()
+            tot_m, tot_r = e_m.sum(), e_r.sum()
+            n = len(e_m)
+            loo = 1 - (tot_m - e_m) / (tot_r - e_r) if n >= 2 else pd.Series(dtype=float)
+            top = loo.sort_values(ascending=False).index[:k]
+            rest_r = tot_r - e_r[top].sum()
+            without = 1 - (tot_m - e_m[top].sum()) / rest_r if n > k and rest_r > 0 else np.nan
+            rows.append(
+                {
+                    "scheme": scheme,
+                    "group": grp,
+                    "n_players": int(n),
+                    "skill_full": float(1 - tot_m / tot_r),
+                    "jackknife_min": float(loo.min()) if n >= 2 else np.nan,
+                    "jackknife_max": float(loo.max()) if n >= 2 else np.nan,
+                    "skill_without_top_k": float(without),
+                    "k": int(k),
+                }
+            )
+    return pd.DataFrame(rows)
+
+
+def _mixed_fit(d: pd.DataFrame, outcome: str, re_formula: str | None):
+    import warnings
+
+    import statsmodels.formula.api as smf
+
+    kw = {"re_formula": re_formula} if re_formula else {}
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        return smf.mixedlm(f"{outcome} ~ within + between", d, groups=d["player"], **kw).fit(reml=True)
+
+
+def mixed_models_all(data: pd.DataFrame, outcome: str = "readiness") -> pd.DataFrame:
+    """Within-player slope of `outcome` on every other wellness item: random intercept and random intercept + slope."""
+    rows = []
+    for predictor in config.WELLNESS_ITEMS:
+        if predictor == outcome:
+            continue
+        d = data[["player", outcome, predictor]].dropna().copy()
+        d["between"] = d.groupby("player")[predictor].transform("mean")
+        d["within"] = d[predictor] - d["between"]
+        row = {"predictor": predictor, "n_obs": int(len(d)), "n_players": int(d["player"].nunique())}
+        try:
+            res = _mixed_fit(d, outcome, None)
+            ci = res.conf_int()
+            row.update(beta_within=float(res.params["within"]), ci_lo=float(ci.loc["within", 0]), ci_hi=float(ci.loc["within", 1]))
+        except Exception:
+            row.update(beta_within=np.nan, ci_lo=np.nan, ci_hi=np.nan)
+        try:
+            res = _mixed_fit(d, outcome, "~within")
+            ci = res.conf_int()
+            row.update(
+                beta_within_rs=float(res.params["within"]),
+                ci_lo_rs=float(ci.loc["within", 0]),
+                ci_hi_rs=float(ci.loc["within", 1]),
+                slope_sd_rs=float(np.sqrt(res.cov_re.loc["within", "within"])),
+            )
+        except Exception:
+            row.update(beta_within_rs=np.nan, ci_lo_rs=np.nan, ci_hi_rs=np.nan, slope_sd_rs=np.nan)
+        rows.append(row)
+    cols = ["predictor", "n_obs", "n_players", "beta_within", "ci_lo", "ci_hi",
+            "beta_within_rs", "ci_lo_rs", "ci_hi_rs", "slope_sd_rs"]
+    return pd.DataFrame(rows)[cols]
+
+
+def icc_bootstrap(data: pd.DataFrame, n_boot: int = config.N_BOOTSTRAP, seed: int = config.SEED) -> pd.DataFrame:
+    """ICC(1) per wellness item with a player-cluster bootstrap 95% CI (each drawn copy is its own cluster)."""
+    from .decompose import icc1
+
+    rng = np.random.default_rng(seed)
+    items = list(config.WELLNESS_ITEMS)
+    d = data[["player", *items]]
+    by_player = {p: g for p, g in d.groupby("player", sort=True)}
+    players = np.array(list(by_player))
+    boots = {i: [] for i in items}
+    for b in range(n_boot):
+        pick = rng.choice(players, size=len(players), replace=True)
+        parts = []
+        for j, p in enumerate(pick):
+            part = by_player[p].copy()
+            part["player"] = f"{b}_{j}"
+            parts.append(part)
+        sample = pd.concat(parts, ignore_index=True)
+        for i in items:
+            boots[i].append(icc1(sample, i))
+    rows = []
+    for i in items:
+        arr = np.asarray(boots[i], dtype=float)
+        arr = arr[np.isfinite(arr)]
+        rows.append(
+            {
+                "item": i,
+                "icc1": icc1(data, i),
+                "ci_lo": float(np.percentile(arr, 2.5)) if len(arr) else np.nan,
+                "ci_hi": float(np.percentile(arr, 97.5)) if len(arr) else np.nan,
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+def no_exclusion_sensitivity(grid: pd.DataFrame, min_reports: int = config.MIN_REPORTS_PER_PLAYER) -> pd.DataFrame:
+    """Low-within-SD share and ICC(1) per item for eligible players vs all players (no 30-report exclusion)."""
+    from . import audit
+    from .decompose import icc1
+
+    metrics = audit.item_metrics(grid)
+    counts = metrics.groupby("player")["n_reports"].max()
+    eligible = set(counts[counts >= min_reports].index)
+    grid_el = grid[grid["player"].isin(eligible)]
+    rows = []
+    for item in config.WELLNESS_ITEMS:
+        m = metrics[metrics["item"] == item]
+        row = {
+            "item": item,
+            "n_players_eligible": int(m["player"].isin(eligible).sum()),
+            "n_players_all": int(len(m)),
+        }
+        for tag, sub in (("eligible", m[m["player"].isin(eligible)]), ("all", m)):
+            if item in config.SD_THRESHOLD_ITEMS:
+                sd = sub.loc[sub["n_reports"] >= 2, "within_sd"].dropna()
+                row[f"share_low_sd_{tag}"] = float((sd < config.LOW_WITHIN_SD).mean()) if len(sd) else np.nan
+            else:
+                row[f"share_low_sd_{tag}"] = np.nan
+        row["icc_eligible"] = icc1(grid_el, item)
+        row["icc_all"] = icc1(grid, item)
+        rows.append(row)
+    cols = ["item", "n_players_eligible", "n_players_all", "share_low_sd_eligible", "share_low_sd_all", "icc_eligible", "icc_all"]
+    return pd.DataFrame(rows)[cols]

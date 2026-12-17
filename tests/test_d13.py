@@ -66,3 +66,53 @@ def test_integer_forecasts_rates_in_range(preds_with_date):
     assert len(b2) > 0
     for r in b2.itertuples():
         assert r.mae_rounded == pytest.approx(r.mae, abs=1e-12)
+
+
+# ---- Task 4: S5 influence and S1/S3 supplementary statistics ----
+from wsa import config, decompose, s5
+
+
+def test_s5_influence_brackets(preds_with_date, grid):
+    groups = s5.entropy_groups(grid)
+    out = supplement.s5_influence(preds_with_date[1], groups)
+    privacy.check_frame(out)
+    assert "player" not in out.columns
+    assert len(out) > 0
+    assert set(out["group"]) <= {"low", "high"}
+    for r in out.itertuples():
+        assert r.jackknife_min <= r.jackknife_max or r.n_players < 3
+        if r.n_players >= 3:
+            assert r.jackknife_min - 1e-12 <= r.skill_full <= r.jackknife_max + 1e-12
+
+
+def test_mixed_models_all_matches_prespecified_fatigue(grid):
+    out = supplement.mixed_models_all(grid)
+    privacy.check_frame(out)
+    assert "player" not in out.columns
+    assert len(out) == len(config.WELLNESS_ITEMS) - 1
+    assert "readiness" not in set(out["predictor"])
+    fat = out[out["predictor"] == "fatigue"].iloc[0]
+    assert fat["beta_within"] == pytest.approx(decompose.mixed_model(grid)["beta_within"], abs=1e-8)
+
+
+def test_icc_bootstrap_brackets_point(grid):
+    out = supplement.icc_bootstrap(grid, n_boot=50)
+    privacy.check_frame(out)
+    assert list(out["item"]) == list(config.WELLNESS_ITEMS)
+    assert np.isfinite(out[["icc1", "ci_lo", "ci_hi"]].to_numpy()).all()
+    for r in out.itertuples():
+        assert r.ci_lo <= r.icc1 <= r.ci_hi
+        assert r.icc1 == pytest.approx(decompose.icc1(grid, r.item), abs=1e-12)
+
+
+def test_no_exclusion_sensitivity_shape(grid):
+    out = supplement.no_exclusion_sensitivity(grid)
+    privacy.check_frame(out)
+    assert "player" not in out.columns
+    assert len(out) == len(config.WELLNESS_ITEMS)
+    assert (out["n_players_all"] >= out["n_players_eligible"]).all()
+    for col in ("share_low_sd_eligible", "share_low_sd_all"):
+        v = out[col].dropna()
+        assert ((v >= 0) & (v <= 1)).all()
+    nan_items = out[~out["item"].isin(config.SD_THRESHOLD_ITEMS)]
+    assert nan_items["share_low_sd_all"].isna().all()
