@@ -173,3 +173,17 @@ def test_readme_numbers_range_and_single_digit():
     readme = "## Key findings\n- 3.5–8.9% over 5 players\n"
     assert prepublish_check.readme_numbers_missing(readme, "3.5–8.9%") == []
     assert prepublish_check.readme_numbers_missing(readme, "x") == ["3.5–8.9%"]
+
+
+def test_key_findings_section_missing_heading():
+    assert prepublish_check.key_findings_section("## Status\n- 1.5\n") is None
+    assert prepublish_check.key_findings_section("## Key findings\n- a\n## Status\n") == "- a\n"
+
+
+def test_check_readme_numbers_fails_without_heading(tmp_path, monkeypatch):
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "README.md").write_text("## Overview\n- 31%\n", encoding="utf-8")
+    (tmp_path / "docs/results.md").write_text("31%", encoding="utf-8")
+    monkeypatch.setattr(prepublish_check, "ROOT", tmp_path)
+    ok, detail = prepublish_check.check_readme_numbers()
+    assert not ok and "Key findings" in detail

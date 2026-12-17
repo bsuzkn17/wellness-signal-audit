@@ -187,10 +187,15 @@ def check_numbers():
 NUMBER_RE = re.compile(r"\d+(?:[.,]\d+)*(?:\u2013\d+(?:\.\d+)?)?%?")
 
 
+def key_findings_section(readme_text: str) -> str | None:
+    """Body of the README '## Key findings' section, or None if the heading is absent."""
+    m = re.search(r"^## Key findings[^\n]*\n(.*?)(?=^## |\Z)", readme_text, re.S | re.M)
+    return m.group(1) if m else None
+
+
 def readme_numbers_missing(readme_text: str, results_text: str) -> list[str]:
     """Numbers in the README '## Key findings' section that do not appear verbatim in results.md."""
-    m = re.search(r"^## Key findings[^\n]*\n(.*?)(?=^## |\Z)", readme_text, re.S | re.M)
-    section = m.group(1) if m else ""
+    section = key_findings_section(readme_text) or ""
     missing: list[str] = []
     for tok in NUMBER_RE.findall(section):
         if re.fullmatch(r"\d", tok):
@@ -203,6 +208,8 @@ def readme_numbers_missing(readme_text: str, results_text: str) -> list[str]:
 def check_readme_numbers():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     results = (ROOT / "docs/results.md").read_text(encoding="utf-8")
+    if key_findings_section(readme) is None:
+        return False, "README has no '## Key findings' section"
     missing = readme_numbers_missing(readme, results)
     return not missing, "all key-finding numbers appear in results.md" if not missing else f"not in results.md: {missing}"
 
