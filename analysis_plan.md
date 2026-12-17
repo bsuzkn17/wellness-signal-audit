@@ -264,3 +264,17 @@ This note responds to an internal evaluation of the repository on 17 December 20
 - **Pre-publication check.** The check now also requires every number in the README's key findings to appear in `docs/results.md`. The README had stated point estimates without the caveats given in `docs/results.md`, and the check covered only tables in `docs/results.md`.
 - This note does not change any pre-specified analysis decision.
 - *Follow-up, 17 December 2026 (after publication of this note):* wording of the leak demonstration aligned in two remaining places. The pre-publication check now matches README numbers as whole, signed numbers. A failure of the pre-specified random-intercept fit in the supplementary mixed models is now raised instead of being recorded as missing. No analysis decision and no reported number changed.
+
+### D14 — Note for the record: the S2 GLMM sensitivity fit is now seeded (17 December 2026, after all results)
+
+- **What was wrong.** `fit_glmm` is the variational-Bayes random-intercept model added in D3 as the sensitivity analysis for S2. It took a `seed` argument but never used it, and the command line did not pass one. The statsmodels optimiser therefore drew its starting values from fresh operating-system entropy on every run. Repeated runs gave estimates that differed at about 1e−10. In about one run in six on the synthetic test data, the fit ended with a "VB fitting did not converge" or an overflow warning. Both were found while investigating an intermittent test warning.
+- **Change.** The fit now uses the project seed (`config.SEED`, 20261211), the same seed the run log records. Under statsmodels 0.15 and later the seed is passed as `rng`. Under statsmodels 0.14, which has no `rng` argument, numpy's global random state is seeded for the duration of the call and then restored. The model, its terms and its role as a sensitivity analysis are unchanged; the seed only sets the optimiser's starting values. Tests: `tests/test_glmm_seed.py`.
+- **Effect on reported results.**
+  - The S1–S4 analysis was re-run twice on the real data on 17 December 2026, at commit `e58bc4a`, with seed 20261211 and a verified archive MD5. The output went to `results/repro`, which is not committed.
+  - The two runs gave identical GLMM values.
+  - The seeded estimate differs from the committed unseeded one by 5.5e−10. It is +0.249 to the reported precision, as in `docs/results.md`.
+  - Neither run produced a convergence warning.
+  - The primary fixed-effects coefficient is unchanged.
+  - The committed results in `results/real` were not regenerated.
+- **Scope of "identical".** Runs are identical only within the same software environment. Across statsmodels or scipy versions the start values or the optimiser differ slightly. On the synthetic test data, statsmodels 0.14.4 and 0.15.0 agree to about 1.6e−10 with the same seed.
+- This note does not change any pre-specified analysis decision.
