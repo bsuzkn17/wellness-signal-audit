@@ -1,6 +1,6 @@
 """Where a bare number (no ``%``) may stand for a ``%`` format (shorthand grammar v2).
 
-Accepted positions: a range start (en dash, optionally spaced, then a number),
+Accepted positions: a range start (en dash, optionally spaced, then a number written with %),
 an interval lower bound (``[`` or ``(`` before, ``, number`` after) and an
 interval upper bound (``,`` before, ``]`` or ``)`` after). Everything else must
 be written with ``%``.
@@ -10,10 +10,10 @@ import pytest
 
 from wsa.keyed import check_text
 
-_MSG = ("a number without % for a % format is allowed only as a range start "
-        "(followed by '\u2013' and a number with %) or as an interval bound, with "
-        "[ or ( directly before the first number and ] or ) directly after the "
-        "second; otherwise write it with %")
+_MSG = ("a number without % for a % format is allowed only as a range start, "
+        "followed by an en dash (not a hyphen) and a number written with %, e.g. "
+        "2\u20134%, or as an interval bound, with [ or ( before the first number and "
+        "] or ) after the second; otherwise write it with %")
 
 _FRAGMENTS = ("a number without % for a % format", "otherwise write it with %")
 

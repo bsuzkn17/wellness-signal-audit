@@ -19,7 +19,7 @@ V4 = "derived.s5.v4.hgb.contrast_low_minus_high"
 V5 = "derived.s5.v5.hgb.contrast_low_minus_high"
 SUFFIX = (" (the two values now differ: key both numbers separately and remove the pair "
           "from RESULTS_SAME_VALUE_PAIRS in scripts/prepublish_check.py)")
-MISSING_SUFFIX = " (update or remove the pair in RESULTS_SAME_VALUE_PAIRS in scripts/prepublish_check.py)"
+MISSING_SUFFIX = " (a key was renamed or a result is missing: re-run the analysis to restore the result, or update the key names in RESULTS_SAME_VALUE_PAIRS in scripts/prepublish_check.py)"
 
 
 def test_same_value_pair_ok_on_real_registry():
@@ -41,6 +41,7 @@ def test_same_value_pair_missing_key_fails():
     problems = ppc.same_value_pair_problems(reg, ppc.RESULTS_SAME_VALUE_PAIRS)
     assert problems == [f"same-value pair: {V5} missing from registry{MISSING_SUFFIX}"]
     assert "now differ" not in problems[0]
+    assert "remove the pair" not in problems[0]
 
 
 def test_pair_suffixes_contain_no_semicolon():

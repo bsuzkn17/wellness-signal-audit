@@ -280,7 +280,7 @@ RESULTS_SAME_VALUE_PAIRS = (
 
 PAIR_FIX_SUFFIX = (" (the two values now differ: key both numbers separately and remove the pair "
                    "from RESULTS_SAME_VALUE_PAIRS in scripts/prepublish_check.py)")
-PAIR_MISSING_SUFFIX = " (update or remove the pair in RESULTS_SAME_VALUE_PAIRS in scripts/prepublish_check.py)"
+PAIR_MISSING_SUFFIX = " (a key was renamed or a result is missing: re-run the analysis to restore the result, or update the key names in RESULTS_SAME_VALUE_PAIRS in scripts/prepublish_check.py)"
 
 
 def same_value_pair_problems(registry, pairs) -> list[str]:

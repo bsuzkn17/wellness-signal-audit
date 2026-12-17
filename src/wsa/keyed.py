@@ -259,11 +259,7 @@ def check_text(
         if (k.spec.endswith("%") and not k.token.endswith("%")
                 and not _shorthand_position_ok(text, k)):
             errors.append(
-                f"{k.key} (line {k.line + line_offset}): a number without % for a % "
-                f"format is allowed only as a range start (followed by '\u2013' and a "
-                f"number with %) or as an interval bound, with [ or ( directly "
-                f"before the first number and ] or ) directly after the second; "
-                f"otherwise write it with %")
+                f"{k.key} (line {k.line + line_offset}): a number without % for a % format is allowed only as a range start, followed by an en dash (not a hyphen) and a number written with %, e.g. 2\u20134%, or as an interval bound, with [ or ( before the first number and ] or ) after the second; otherwise write it with %")
             continue
         try:
             expected = format_value(registry[k.key], k.spec)
