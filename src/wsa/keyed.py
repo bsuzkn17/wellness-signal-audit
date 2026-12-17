@@ -25,6 +25,7 @@ _SPACED_MARKER_RE = re.compile(r"<!--\s+v(?::|-ignore:)")
 _SPACED_RE = re.compile(r"\d%?\s+$")
 
 _INT_TOL = 1e-9
+_RANGE_CONTEXT_RE = re.compile(r"\u2013|,[ \t]*[\u2212\-]?\d|\]")
 
 
 @dataclass(frozen=True)
@@ -33,6 +34,7 @@ class KeyedNumber:
     key: str
     spec: str
     line: int
+    end: int = -1
 
 
 @dataclass(frozen=True)
@@ -63,7 +65,7 @@ def parse_annotations(
     for m in KEYED_RE.finditer(text):
         consumed.append(m.span())
         keyed.append(KeyedNumber(m.group(1), m.group(2), m.group(3),
-                                 _line_of(text, m.start())))
+                                 _line_of(text, m.start()), m.end()))
         if "--" in m.group(3) or m.group(3).endswith("-"):
             errors.append(_dash_error(_line_of(text, m.start())))
 
@@ -231,6 +233,13 @@ def check_text(
     for k in keyed:
         if k.key not in registry:
             unknown.append(k.key)
+            continue
+        if (k.spec.endswith("%") and not k.token.endswith("%")
+                and not _RANGE_CONTEXT_RE.match(text, k.end)):
+            errors.append(
+                f"{k.key} (line {k.line + line_offset}): a number without % for a % "
+                f"format is allowed only as a range start or an interval bound; "
+                f"write it with %")
             continue
         try:
             ok = matches(k.token, registry[k.key], k.spec)
