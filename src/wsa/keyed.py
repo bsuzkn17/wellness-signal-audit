@@ -107,3 +107,94 @@ def matches(token: str, value: float, spec: str) -> bool:
     if spec.endswith("%") and not tok.endswith("%"):
         expected = expected[:-1]
     return tok == expected
+
+
+# ---------------------------------------------------------------------------
+# Coverage: numbers without an annotation
+# ---------------------------------------------------------------------------
+
+_TOKEN_RE = re.compile(
+    r"(?<![A-Za-z0-9_.])[\u2212-]?\d(?:[\d,]*\d)?(?:\.\d+)?%?(?!\d|-[A-Za-z]|[.,]\d)"
+)
+_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
+_LINK_TARGET_RE = re.compile(r"\]\([^)]*\)")
+_INLINE_CODE_RE = re.compile(r"`[^`]*`")
+
+
+def _blank(text: str, pattern: "re.Pattern[str]") -> str:
+    return pattern.sub(" ", text)
+
+
+def unkeyed_numbers(text: str, allowlist: dict[str, str]) -> list[str]:
+    """Number tokens in ``text`` that carry no annotation and are not allowlisted.
+
+    Removed before scanning (each span becomes one space): keyed and ignored
+    annotation spans, other HTML comments, markdown link/image targets, inline
+    code, allowlisted phrases.
+    """
+    text = _blank(text, KEYED_RE)
+    text = _blank(text, IGNORE_RE)
+    text = _blank(text, _COMMENT_RE)
+    text = _blank(text, _LINK_TARGET_RE)
+    text = _blank(text, _INLINE_CODE_RE)
+    for phrase in allowlist:
+        text = text.replace(phrase, " ")
+    return _TOKEN_RE.findall(text)
+
+
+@dataclass
+class KeyedReport:
+    verified: int
+    ignored: list[IgnoredNumber]
+    mismatches: list[str]
+    unknown_keys: list[str]
+    unkeyed: list[str]
+    errors: list[str]
+
+    @property
+    def ok(self) -> bool:
+        return not (self.mismatches or self.unknown_keys or self.unkeyed or self.errors)
+
+
+def check_text(
+    text: str, registry: dict[str, float], allowlist: dict[str, str]
+) -> KeyedReport:
+    """Verify every annotation in ``text`` against ``registry`` and find unkeyed numbers."""
+    keyed, ignored, errors = parse_annotations(text)
+    errors = list(errors)
+    mismatches: list[str] = []
+    unknown: list[str] = []
+    verified = 0
+    for k in keyed:
+        if k.key not in registry:
+            unknown.append(k.key)
+            continue
+        try:
+            ok = matches(k.token, registry[k.key], k.spec)
+        except ValueError as exc:
+            errors.append(f"{k.key} (line {k.line}): {exc}")
+            continue
+        if ok:
+            verified += 1
+        else:
+            try:
+                expected = format_value(registry[k.key], k.spec)
+            except ValueError:  # pragma: no cover - matches() succeeded above
+                expected = "?"
+            mismatches.append(
+                f"{k.key} (line {k.line}): text has {k.token!r}, "
+                f"registry gives {expected!r} for spec {k.spec!r}"
+            )
+    return KeyedReport(verified, ignored, mismatches, unknown,
+                       unkeyed_numbers(text, allowlist), errors)
+
+
+README_ALLOWLIST: dict[str, str] = {
+    "McLean et al. (2010)": "citation year",
+    "Liu and Li, 2026": "citation year",
+    "1 = worst to 5 = best": "scale anchors",
+    'description of 3 as "normal"': "scale anchor",
+    "the 1\u201310 scale": "scale range",
+    "95% player-cluster bootstrap": "confidence level",
+    "always answers 3": "scale value in an example, not a result",
+}

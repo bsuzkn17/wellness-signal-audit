@@ -51,3 +51,43 @@ def test_format_and_match():
 def test_integer_format_rejects_non_integer():
     with pytest.raises(ValueError):
         format_value(15.4, "d")
+
+
+# ---- Task 2: coverage and full-text check ----
+from wsa.keyed import README_ALLOWLIST, check_text, unkeyed_numbers  # noqa: E402
+
+REG = {"a": 0.30612, "m": 0.12245, "n": 49.0}
+
+
+def test_unkeyed_number_fails():
+    assert unkeyed_numbers("stress 31% of players", {}) == ["31%"]
+
+
+def test_identifiers_links_code_and_allowlist_ignored():
+    text = ("S5 and V5 use a 7-day or 14-day mean ([fig](results/s4_ladder.png), "
+            "`x=3`, e0362663) in McLean et al. (2010)")
+    assert unkeyed_numbers(text, {"McLean et al. (2010)": "citation year"}) == []
+
+
+def test_numbers_ending_in_letters_and_trailing_comma():
+    assert unkeyed_numbers("a 2.5x gain on the 22nd day; answers 3, a", {}) == ["2.5", "22", "3"]
+
+
+def test_check_text_wrong_quantity_and_unknown_key_and_duplicate():
+    r = check_text("mood 31%<!--v:m:.0%--> and 49<!--v:n:d--> of 49<!--v:n:d--> and 3<!--v:zz:d-->", REG, {})
+    assert not r.ok and len(r.mismatches) == 1 and r.unknown_keys == ["zz"] and r.verified == 2
+
+
+def test_check_text_passes_when_all_keyed():
+    r = check_text("stress 31%<!--v:a:.0%--> of 49<!--v:n:d-->; 5.3\u20137.5%<!--v-ignore: reviewer-->", REG, {})
+    assert r.ok and r.verified == 2 and len(r.ignored) == 1
+
+
+def test_check_text_value_error_goes_to_errors():
+    r = check_text("x 12<!--v:a:d-->", REG, {})
+    assert not r.ok and len(r.errors) == 1 and r.verified == 0
+
+
+def test_readme_allowlist_entries():
+    assert len(README_ALLOWLIST) == 7
+    assert README_ALLOWLIST["always answers 3"].startswith("scale value")
