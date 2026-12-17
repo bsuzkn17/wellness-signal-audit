@@ -136,8 +136,9 @@ The following are not claimed as original contributions.
 ### 5.2 Limitations
 
 - **Scale direction.** The direction of readiness, fatigue and sleep quality is confirmed by the dataset paper's Figure 2. The screenshots do not include mood, soreness or stress; for these three items the anchors are known only from a secondary source, Wiik et al. (2019, Table I), which documents an earlier (2017–2018) deployment of the same app rather than SoccerMon itself. The wording of one anchor differs slightly between the app screens and that table (sleep quality 5: "Excellent sleep" on screen, "Very restful" in the table) while the direction is the same. **On the stress item a high score means less stress** (1 = "Highly stressed", 5 = "Very relaxed"), the opposite of what the item name suggests, and this must be kept in mind when interpreting it.
+- **Instrument (added in D13).** The five 1–5 items follow the McLean et al. (2010) wellness questionnaire (higher is better, 3 = "normal"), so their direction is also documented by the instrument's original publication. Sport-science sources on these questionnaires that were not part of the SoccerMon screening (Saw et al. 2015b, 2016; Jeffries et al. 2020; Thorpe et al. 2016; McQuilliam et al. 2025) are summarised in [`prior_work.md`](prior_work.md).
 - **Citation coverage.** Citations were screened in one index (the publisher's page shows 25 citations). Work that cites only the Zenodo record and not the paper, and work indexed only in Google Scholar or Scopus, may have been missed, particularly conference papers and theses.
-- **MSE comparison.** The MSE in the dataset paper (≈ 0.7) differs from the best MSE in Kulakou et al. (2022) (≈ 1.19). The best model in this project lies at 0.90–1.07. Because the set-ups differ, these values are given as context only.
+- **MSE comparison.** The MSE in the dataset paper (≈ 0.7) differs from the best MSE in Kulakou et al. (2022) (≈ 1.19). The best model in this project lies at 0.90–1.13 (corrected in D13; previously given as 0.90–1.07). Because the set-ups differ, these values are given as context only.
 
 ---
 

@@ -1,7 +1,7 @@
 # Results: what does "I'm tired" measure?
 
 **Data:** SoccerMon subjective archive (`subjective.zip`, MD5 `a3e86aeca611f77c9331a535eae00bf7`), CC BY 4.0
-**Dates:** S1–S4 first run on 11 December 2026 (self-reported; the earlier history is not public); all outputs regenerated in this repository on 14 December 2026 (latest at commit `d48b432`) with identical numbers; S5 run on 14 December 2026.
+**Dates:** S1–S4 first run on 11 December 2026 (self-reported; the earlier history is not public); all outputs regenerated in this repository on 14 December 2026 (latest at commit `d48b432`) with identical numbers; S5 run on 14 December 2026. Corrections and supplementary analyses (deviation D13) added on 17 December 2026; each changed statement is marked "(D13)" and listed in the section "D13 corrections".
 **Scope:** Analyses pre-specified in [`analysis_plan.md`](../analysis_plan.md) (S1–S4; S5 specified in D7 after S1–S4 had been seen but before it was run) and clearly labelled exploratory analyses (D5). "Pre-specified" means written and dated by the author before the analysis was run; the plan was not filed with an external registry.
 **Reproduction:** see the README. Repeated runs produced identical numbers.
 
@@ -10,11 +10,11 @@
 ## 0. Key findings
 
 1. **The data pass the integrity, schema and count checks.** Integrity, schema and counts agree with the paper (50 players, 17,008 report days). The paper's Table 1 lists stress as 1–10, whereas the main text puts it among the items reported on a 1–5 scale; the data are 1–5.
-2. **How much answers vary differs sharply by item.** On stress, 31% of players give almost the same answer every day; on fatigue and soreness the figure is 2–4%. These indices describe how responses are distributed; they are not measures of reliability or validity.
+2. **How much answers vary differs sharply by item.** On stress, 31% of players give almost the same answer every day; on fatigue and soreness the figure is 2–4%. The share depends on the threshold (8% to 61% for stress at SD thresholds of 0.10 to 0.50). On a scale anchored at 3 = "normal", a flat answer can be honest. These indices describe how responses are distributed; they are not measures of reliability or validity.
 3. **The pre-specified missingness model cannot be read as a load effect.** It found reporting more likely after a day with higher logged load (+0.249), but load here is session RPE that players log in the same app, and a day with no session is recorded as zero load, so rest and non-use look the same. In exploratory analyses (D5), reporting was not associated with the intensity of logged load, and missing reports clustered after days with neither a report nor a logged session.
 4. **Between-player associations are much stronger than within-player ones.** Fatigue and soreness, for example, correlate at r = 0.86 across player means but at r = 0.33 within a player from day to day.
-5. **In readiness forecasting, the optimism created by a random split is small in these data.** A simple 7-day mean performs as well as ridge regression; gradient boosting improves on it by 3.5–8.9% under V1–V5 but by only 0.3% when transferred to the other team (V6). In an exploratory check, a deliberately planted leak was invisible under a random split and clearly visible when a player was held out.
-6. **S5 (pre-specified): the primary comparison is inconclusive.** The difference in gradient boosting's skill over the 7-day mean between the least and the most variable third of players was −0.070 under both schemes, with intervals that include zero (about 16 players per group). Descriptively, the models beat the 7-day mean only in the most variable group; in the least variable group they were not shown to beat it.
+5. **In readiness forecasting, a random split is optimistic, but the effect is small in absolute terms (revised, D13).** A simple 7-day mean performs as well as ridge regression. Gradient boosting improves on it by 3.5–8.9% under V1–V5 (0.03–0.07 points on the 1–10 scale). Its paired intervals exclude zero under V1, V3 and V4 but not when the player is held out (V5: 3.5% [−1.5, 7.9]) or when the model is moved to the other team (V6: 0.3% [−5.5, 4.8]). On the same test rows, its gain over the 7-day mean falls from 7.2% under a random split to 3.3% when the player is held out. In an exploratory check, a deliberately planted leak was invisible under a random split and clearly visible when a player was held out.
+6. **S5 (pre-specified): the primary comparison is inconclusive.** The difference in gradient boosting's skill over the 7-day mean between the least and the most variable third of players was −0.070 under both schemes, with intervals that include zero (about 16 players per group). Descriptively, the models beat the 7-day mean only in the most variable group; in the least variable group they were not shown to beat it. That descriptive difference rests on two players: without them, the least variable group's estimate is close to the most variable group's (D13).
 
 ---
 
@@ -39,22 +39,24 @@
 
 The indices below describe how each player's responses are distributed (within-player spread, entropy, modal share, runs). They are not measures of reliability or validity: low variability can reflect a genuinely stable state as well as habitual answering, and nothing in these data separates the two. Results are based on the 49 players with at least 30 reports (median coverage during the active period: 74%).
 
-| Item | Median within-player SD | Players with SD < 0.25 | Median normalised entropy | Median modal share | Median longest run of the same value (days) |
+| Item | Median within-player SD | Players with SD < 0.25 | Median normalised entropy | Median modal share | Median longest run of the same value (consecutive days; corrected in D13) |
 |---|---|---|---|---|---|
-| Fatigue | 0.53 | 4% | 0.46 | 69% | 19 |
-| Mood | 0.45 | 12% | 0.37 | 79% | 37 |
-| Sleep quality | 0.62 | 2% | 0.55 | 63% | 19 |
-| Soreness | 0.57 | 2% | 0.49 | 60% | 18 |
-| **Stress** | **0.44** | **31%** | **0.34** | **81%** | **50** |
-| Readiness (1–10) | 1.07 | threshold not applied | 0.60 | 46% | 9 |
+| Fatigue | 0.53 | 4% | 0.46 | 69% | 13 |
+| Mood | 0.45 | 12% | 0.37 | 79% | 24 |
+| Sleep quality | 0.62 | 2% | 0.55 | 63% | 11 |
+| Soreness | 0.57 | 2% | 0.49 | 60% | 12 |
+| **Stress** | **0.44** | **31%** | **0.34** | **81%** | **20** |
+| Readiness (1–10) | 1.07 | threshold not applied | 0.60 | 46% | 7 |
 
-**Sensitivity (SD threshold):** with thresholds of 0.10 / 0.25 / 0.35 / 0.50, the share of players with near-constant answers is 8% / 31% / 41% / 61% for stress and 0% / 4% / 18% / 37% for fatigue. The ranking does not depend on the threshold: stress and mood are the items that vary least.
+**Sensitivity (SD threshold):** with thresholds of 0.10 / 0.25 / 0.35 / 0.50, the share of players with near-constant answers is 8% / 31% / 41% / 61% for stress and 0% / 4% / 18% / 37% for fatigue. The ranking does not depend on the threshold: stress and mood are the items that vary least. Including all 50 players instead of the 49 with at least 30 reports (pre-specified sensitivity, first reported in D13) gives 30% for stress and 14% for mood.
+
+**Correction (D13).** The longest-run column previously skipped missing days, so a run could bridge gaps of any length (stress 50, mood 37, fatigue 19, sleep quality 19, soreness 18, readiness 9). It now counts consecutive calendar days.
 
 **Day-level response styles (days on which all five 1–5 items were answered):**
 - Days with the same score on all five items ("straight-lining"): median **22%** per player; for **8** of 49 players, more than half of all days.
 - Days on which every answer is identical to the previous day ("copied" days): median **17%**; more than half of all days for **7** players.
 
-**Interpretation:** Saw et al. (2015), interviewing athletes, coaches and sport-science staff, describe a "normalization of responses" in which athletes repeat the same answers. The patterns above are consistent with that description and differ strongly between items, but they cannot show its cause. Because the scale anchors put 3 = "Normal" and all five items run in the same direction, a day scored 3 on every item is also a plausible honest answer. For a third of the players the stress item almost never moves, so it adds little to routine day-to-day variation; a change away from a player's stable baseline may still be meaningful, which these data cannot test. Indices of careless or invariant responding are discussed by Meade and Craig (2012) and Curran (2016).
+**Interpretation:** Saw et al. (2015a), interviewing athletes, coaches and sport-science staff, describe a "normalization of responses" in which athletes repeat the same answers. The patterns above are consistent with that description and differ strongly between items, but they cannot show its cause. Because the scale anchors put 3 = "Normal" and all five items run in the same direction, a day scored 3 on every item is also a plausible honest answer. For a third of the players the stress item almost never moves. The five items follow the McLean et al. (2010) wellness questionnaire, in which 3 = "normal". Practitioners usually read stress and mood as signs of how a player is doing away from training rather than of training load. For these players, the signal of interest is therefore a departure from their usual answer, not day-to-day spread. These data cannot test whether such departures matter (D13). Indices of careless or invariant responding are discussed by Meade and Craig (2012) and Curran (2016).
 
 ---
 
@@ -92,17 +94,17 @@ The figure `s2_report_rate_by_load.png` suggested that the association came from
 
 ### 4.1 Between-player share of variance (ICC)
 
-| Item | ICC(1) |
-|---|---|
-| Mood | 0.42 |
-| Stress | 0.39 |
-| Readiness | 0.34 |
-| Soreness | 0.33 |
-| Fatigue | 0.29 |
-| Sleep quality | 0.26 |
-| Sleep duration | 0.17 |
+| Item | ICC(1) | 95% CI (player bootstrap, D13) |
+|---|---|---|
+| Mood | 0.42 | 0.31–0.50 |
+| Stress | 0.39 | 0.28–0.49 |
+| Readiness | 0.34 | 0.22–0.43 |
+| Soreness | 0.33 | 0.24–0.41 |
+| Fatigue | 0.29 | 0.20–0.36 |
+| Sleep quality | 0.26 | 0.19–0.32 |
+| Sleep duration | 0.17 | 0.12–0.21 |
 
-The values for fatigue (0.285) and readiness (0.340) agree closely with the 0.282 and 0.335 reported by another project on the same dataset (the estimators may differ slightly): a computational reproduction with separate code. As planned, these values are a comparison, not a new finding. No confidence intervals were computed for the ICCs.
+The values for fatigue (0.285) and readiness (0.340) agree closely with the 0.282 and 0.335 reported by another project on the same dataset (the estimators may differ slightly): a computational reproduction with separate code. As planned, these values are a comparison, not a new finding. Player-cluster bootstrap intervals, added in D13, are wide (about ±0.08). The ordering of the items is therefore not statistically distinguishable. Percentile intervals near zero can be asymmetric.
 
 ### 4.2 Correlations at two levels
 In none of the 21 item pairs does the sign change between levels, but the magnitudes differ widely:
@@ -116,13 +118,13 @@ In none of the 21 item pairs does the sign change between levels, but the magnit
 | Fatigue – readiness | 0.58 | 0.45 |
 | Sleep duration – readiness | 0.43 | 0.14 |
 
-**Mixed-effects model:** on days when a player's fatigue score is one point above her own mean, her readiness score is on average **1.028** points higher (within-player association; 95% CI 0.997 to 1.058); the slope across player means is +1.38 (95% CI 0.82 to 1.94). The model has a random intercept only and no autocorrelation term, so these intervals are probably too narrow.
+**Mixed-effects model:** on days when a player's fatigue score is one point above her own mean, her readiness score is on average **1.028** points higher (within-player association; 95% CI 0.997 to 1.058); the slope across player means is +1.38 (95% CI 0.82 to 1.94). The model has a random intercept only. Allowing the slope to vary between players (D13) gives 1.06 (95% CI 0.92 to 1.20; between-player SD of the slope 0.49). The main reason the pre-specified interval is too narrow is therefore that players differ in this association; autocorrelation may add to it. The pre-specified secondary models for the other items were not reported before D13. Their within-player slopes range from 0.18 (sleep duration) to 0.60 (mood) (`tables/d13_s3_mixed_models.csv`).
 
 **Uncertainty.** Between-player correlations rest on 49 player means and have wide sampling uncertainty (for r = 0.43, a 95% interval of roughly 0.17 to 0.63); no intervals are reported for the 21 pairs, and no adjustment is made for multiple comparisons. The analysis is descriptive.
 
-**Interpretation:** Such high between-player correlations are consistent with a **response style** (some players score high on every item and others low), although stable differences between players in their actual condition or training could produce the same pattern. Either way, a between-player association cannot be transferred to the individual: sleep quality and soreness correlate at r = 0.71 across player means but only r = 0.12 within a player from day to day. This is a concrete example of the ecological fallacy.
+**Interpretation:** Such high between-player correlations are consistent with a **response style** (some players score high on every item and others low), although stable differences between players in their actual condition or training could produce the same pattern. A purely statistical reason also contributes (D13). Player means over hundreds of days are almost free of day-to-day noise, whereas daily deviations on a coarse five-point scale are noisy, and that noise lowers within-player correlations. Either way, a between-player association cannot be transferred to the individual: sleep quality and soreness correlate at r = 0.71 across player means but only r = 0.12 within a player from day to day. This is a concrete example of the ecological fallacy.
 
-**Note on scale direction:** All within-player correlations between readiness and the other items are positive. This is consistent with every 1–5 item being coded "higher = better". That 5 means "Very fresh" for fatigue and "Excellent sleep" for sleep quality can be seen directly in Figure 2 of the dataset paper. For soreness (5 = "Feeling great"), mood (5 = "Very good mood") and stress (5 = "Very relaxed"), the direction is known only indirectly, from a secondary source: Wiik et al. (2019, Table I), which documents an earlier (2017–2018) deployment of the same app, not SoccerMon itself. Confirmation from the dataset authors would settle these three items. Following the plan, direction is not inferred from these correlations (deviation D3).
+**Note on scale direction:** All within-player correlations between readiness and the other items are positive. This is consistent with every 1–5 item being coded "higher = better". That 5 means "Very fresh" for fatigue and "Excellent sleep" for sleep quality can be seen directly in Figure 2 of the dataset paper. For soreness (5 = "Feeling great"), mood (5 = "Very good mood") and stress (5 = "Very relaxed"), the direction is known only indirectly, from a secondary source: Wiik et al. (2019, Table I), which documents an earlier (2017–2018) deployment of the same app, not SoccerMon itself. Confirmation from the dataset authors would settle these three items. Following the plan, direction is not inferred from these correlations (deviation D3). These anchors follow the McLean et al. (2010) wellness questionnaire, in which higher is better and 3 = "normal" (D13).
 
 ---
 
@@ -139,18 +141,20 @@ Target: next-day readiness (1–10). Skill = 1 − MAE(model) / MAE(previous val
 | V5 Leave one player out | 0.081 [0.054, 0.107] | 0.081 [0.037, 0.118] | 0.113 [0.056, 0.157] |
 | V6 Leave one team out | 0.081 [0.056, 0.107] | 0.073 [0.026, 0.109] | 0.084 [0.021, 0.135] |
 
-¹ V2 tests leakage through scaling and imputation fitted on all rows, which affects ridge. Gradient boosting is unaffected by scaling and handles missing values natively, so it is not run under V2.
+¹ V2 tests leakage through scaling and imputation fitted on all rows, which affects ridge. Gradient boosting is unaffected by scaling and handles missing values natively, so it is not run under V2. V2's preprocessing (median imputation and scaling) uses no target information, so its ridge results equal V1's by construction. The rung shows that this kind of preprocessing is harmless here; it does not show that the ladder can detect preprocessing leakage in general (D13).
 
-Mean absolute error (MAE): 0.78–0.82 points on the 1–10 scale for the previous value, 0.67–0.73 for the best model. Measured against the 7-day mean instead, ridge gains between −0.8% and +1.6% across the six schemes, and gradient boosting 3.5–8.9% under V1–V5 but only 0.3% under V6 (point estimates computed from the MAEs; no paired intervals were computed).
+Mean absolute error (MAE): 0.78–0.82 points on the 1–10 scale for the previous value, 0.67–0.73 for the best model. Measured against the 7-day mean instead, ridge gains between −0.8% and +1.6% across the six schemes, and gradient boosting 3.5–8.9% under V1–V5 but only 0.3% under V6 (0.03–0.07 points on the 1–10 scale).
+
+Paired player-cluster intervals were added in D13 (`tables/d13_skill_vs_7day_mean.csv`). For gradient boosting they exclude zero under V1, V3 and V4, but include it under V5 (3.5% [−1.5, 7.9]) and V6 (0.3% [−5.5, 4.8]). For ridge they include zero under every scheme. V1–V5 train on both teams; only V6 tests on a team not seen in training. The gradient-boosting settings were fixed in advance, with early stopping on part of the training rows, rather than tuned by inner validation as the plan states. Ridge chose its penalty by inner cross-validation (D13).
 
 **Why forecast tomorrow's readiness?** For staff, a forecast made the evening before can serve as an expected value against which the next morning's answer is compared. In this project S4 is mainly a lesson in evaluation: how much a model's apparent value depends on the validation scheme and the baseline.
 
 ### Hypotheses
 The plan did not define numerical decision rules for "exceeds", "small" or "same order", so the verdicts below are interpretive.
 
-- **H1 (a random split is more optimistic): weak support** (no formal test of the difference; the confidence intervals overlap). For gradient boosting, skill is 0.144 under V1 and 0.113–0.134 under V3–V5. The difference is 0.01–0.03 and the confidence intervals overlap substantially. For ridge, V1 and V4–V5 are the same (0.084 / 0.081). In this set-up (features based only on past days, no player identifier), the optimism of a random split is small. The largest drop occurs with transfer to another team (V6: 0.084).
-- **H2 (models have little skill over the persistence baseline under V3–V5): partly supported.** As pre-specified against the previous value, skill is 0.057–0.081 for ridge and 0.113–0.134 for gradient boosting, with intervals above zero except ridge under V3. Whether that counts as "small" is a judgement. The previous value is a weak baseline in these data, because with missing days "yesterday" often means several days earlier; against the 7-day mean, which was also pre-specified as a baseline, ridge gains nothing and gradient boosting gains 3.5–8.9%.
-- **H3 (the previous value's error is of the same order as the paper's MSE ≈ 0.7): partly supported.** The previous value has an MSE of 1.55–1.75 and the best model 0.90–1.07, roughly 1.3–2.5 times the paper's value. Because the paper's set-up (player selection, split, handling of missing values) is not fully known, this difference is not a judgement on the paper.
+- **H1 (a random split is more optimistic): supported for V4 and V5, small in absolute size; inconclusive for V3 (revised, D13).** The original verdict, "weak support", compared rungs on different test rows. D13 compared them on the test rows that V1 shares with each scheme (post hoc; `tables/d13_same_row_h1.csv`). On those rows, gradient boosting's error is higher than under V1 by 0.014 [0.005, 0.022] under V4 and by 0.031 [0.013, 0.053] under V5. Ridge's error is higher by 0.008 [0.003, 0.013] and 0.005 [0.002, 0.007]. V3 shares only 648 rows with V1, and its difference is inconclusive (gradient boosting 0.008 [−0.010, 0.026]). The absolute effect is small, but on the rows V1 and V5 share it halves gradient boosting's gain over the 7-day mean (7.2% → 3.3%). On each rung's own test rows, gradient boosting's skill is 0.144 under V1 and 0.113–0.134 under V3–V5; the largest drop occurs with transfer to another team (V6: 0.084).
+- **H2 (models have little skill over the persistence baseline under V3–V5): partly supported.** As pre-specified against the previous value, skill is 0.057–0.081 for ridge and 0.113–0.134 for gradient boosting, with intervals above zero except ridge under V3. Whether that counts as "small" is a judgement. The previous value is a weak baseline in these data. Missing days, which make "yesterday" several days old on some rows, contribute to this. The main reason is that a single day's answer is noisier than an average: a reviewer check in D13 found the 7-day mean ahead by about 7% even on rows where yesterday was answered. Against the 7-day mean, which was also pre-specified as a baseline, ridge gains nothing and gradient boosting gains 3.5–8.9%. MAE on an integer scale penalises non-integer forecasts. With forecasts rounded to whole points (D13, `tables/d13_integer_forecasts.csv`), skill over the previous value under V4 rises to 0.15 for ridge and 0.19 for gradient boosting. The previous value hits the exact answer on 47% of days and gradient boosting on 51%; within ±1 point, the figures are 83% and 90%.
+- **H3 (the previous value's error is of the same order as the paper's MSE ≈ 0.7): partly supported.** The previous value has an MSE of 1.55–1.75 and the best model 0.90–1.13 (corrected in D13), roughly 1.3–2.5 times the paper's value. Because the paper's set-up (player selection, split, handling of missing values) is not fully known, this difference is not a judgement on the paper.
 
 ### A leak is visible only under the right scheme (exploratory demonstration)
 This check is exploratory (it is not part of the plan). When a "player mean" feature that also contains the test-day targets is deliberately added to the model:
@@ -161,7 +165,7 @@ This check is exploratory (it is not part of the plan). When a "player mean" fea
 | V3 Chronological | 0.065 | 0.073 |
 | V5 Leave one player out | 0.035 | **0.092** |
 
-The same leak is **not detectable** under a random split, but raises skill by 0.057 (from 0.035 to 0.092) when a player is held out: an evaluation scheme can reveal a leak only if it holds out the information that leaks.
+The same leak is **not detectable** under a random split, but raises skill by 0.057 (from 0.035 to 0.092) when a player is held out: an evaluation scheme can reveal a leak only if it holds out the information that leaks. Under V1 the leaky and clean features are almost identical, because each test day is a tiny share of a player's mean when her other days are in training. A random split therefore cannot evaluate player-level information at all, rather than hiding a harmful leak (D13 wording).
 
 ### Null test and its pre-specified positive control (D1)
 When the target is permuted across all rows, ridge skill is at most 0.0013 under all six schemes (threshold 0.02). No evidence was found that test labels leak into the features.
@@ -193,7 +197,7 @@ Values in brackets are 95% CIs from a within-group player-cluster bootstrap (1,0
 - **E1 (the previous value has a smaller error in the low-variability group): consistent with the data; this works as a manipulation check rather than a finding**, since players whose answers vary less are easier to predict by repeating yesterday. MAE 0.625 versus 1.040 (V4) and 0.630 versus 1.026 (V5). No interval was pre-specified for this comparison.
 - **E2 (models gain less over the 7-day mean in the low-variability group): direction as expected, not established.** The point estimates are lower in the low-variability group (0.019 versus 0.090 under V4; 0.005 versus 0.075 under V5), but the intervals for the difference include zero under both schemes.
 
-**Descriptive pattern (not a pre-specified test; unadjusted intervals).** In the high-variability group the models' intervals over the 7-day mean lie above zero (V4: ridge 0.050 [0.031, 0.071], gradient boosting 0.090 [0.068, 0.110]); in the low-variability group they include zero (V4: ridge −0.064 [−0.206, 0.009]; V5: −0.049 [−0.157, 0.011]). In the low-variability group the 7-day mean has a very small error, so the skill ratio is unstable for individual players, which widens these intervals.
+**Descriptive pattern (not a pre-specified test; unadjusted intervals).** In the high-variability group the models' intervals over the 7-day mean lie above zero (V4: ridge 0.050 [0.031, 0.071], gradient boosting 0.090 [0.068, 0.110]); in the low-variability group they include zero (V4: ridge −0.064 [−0.206, 0.009]; V5: −0.049 [−0.157, 0.011]). The low-variability intervals are wide because a few players in that group have much larger errors under the models than under the 7-day mean (corrected explanation, D13). A leave-one-player-out check (`tables/d13_s5_influence.csv`) shows the low-group estimate ranging from −0.023 to 0.055 under V4 (V5: −0.039 to 0.055). Without the two most influential players it is 0.077 under V4 (V5: 0.082), close to the high group's 0.090 (V5: 0.075). The descriptive pattern therefore rests on very few players.
 
 **What the groups capture (exploratory).** The groups are formed from the five 1–5 items, not from readiness, but they partly track how much readiness itself varies: the Spearman correlation between a player's mean entropy and her within-player readiness SD is 0.53, and the median readiness SD is 0.88, 1.04 and 1.38 in the low, middle and high groups (`tables/s5_exploratory_readiness_sd.csv`). Differences between groups may therefore reflect how variable the target is rather than questionnaire response style.
 
@@ -211,16 +215,18 @@ Values in brackets are 95% CIs from a within-group player-cluster bootstrap (1,0
 - **Exploratory findings** (Section 3.2 and the leak demonstration in Section 5) are not pre-specified and need confirmation.
 - **Pre-specification:** the plan is dated by the author and was not filed with an external registry; dates before 14 December 2026 cannot be verified from the public history. Before writing the plan, the author had read the dataset paper (including its correlation matrix and its statement on missing data) and the ICC values of `varunrout/player-availability-analysis`, as the plan itself records in Section 1.
 - **A future, unseen player** (time and player held out together) was not tested.
+- **Metric (D13):** MAE on an integer 1–10 target favours integer forecasts; see the integer-forecast sensitivity in Section 5.
+- **Single random split (D13):** under V1 only one random split was evaluated. Split-to-split variation was not estimated, and a reviewer check suggests it is of the same order as the differences between rungs.
 
 ---
 
 ## 8. What this means for a club performance analyst
 
-1. **Judge items one by one.** Stress (31% of players) and, to a lesser extent, mood (12%) are almost constant for some players, so they add little to routine day-to-day variation; a sudden change from a stable baseline may still be worth a conversation. Fatigue, sleep quality and soreness carry more day-to-day variation. Remember that stress is scored 5 = "Very relaxed".
-2. **Do not apply between-player associations to individuals.** Strong associations across players may reflect response style or stable differences between players. Individual monitoring should look at deviations from the player's own rolling baseline (for example the previous 28 days), not from a whole-season mean, which would use future data.
+1. **Judge items one by one.** Fatigue, sleep quality and soreness carry more day-to-day variation. Stress (31% of players) and, to a lesser extent, mood (12%) are almost constant for some players. These two items are usually read as signs of how a player is doing away from training. For a player who always answers 3, the signal is a departure from her usual answer, not day-to-day spread (D13). Remember that stress is scored 5 = "Very relaxed"; other questionnaires, such as the Hooper index, score the other way round.
+2. **Do not apply between-player associations to individuals.** Strong associations across players may reflect response style or stable differences between players. Individual monitoring should look at deviations from the player's own rolling baseline (for example the previous 28 days; this project did not compare window lengths), not from a whole-season mean, which would use future data.
 3. **Treat missing reports as a compliance question first.** In these data missing reports cluster in runs of non-use rather than after heavy days (exploratory). Once scheduled breaks are excluded, a run of empty days in season is a reason to check in with the player.
 4. **Separate "rest" from "not logged" at the point of data collection.** Record rest and off days from the club calendar, not from the app; otherwise load data are silently misread.
-5. **Ask any forecasting product whether it beats a 7-day mean.** In these data the 7-day mean performs as well as a linear model, and gradient boosting improves on it only modestly (3.5–8.9% within a team, 0.3% across teams).
+5. **Ask any forecasting product two questions: does it beat a 7-day mean, and was it validated on players and periods it never saw?** In these data the 7-day mean performs as well as a linear model. Gradient boosting improves on it only modestly: by 0.03–0.07 points on the 1–10 scale when both teams are in the training data, with intervals that include zero when the player is held out, and by 0.3% when moved to the other team. A planted leak in this project was invisible under a random split (D13).
 
 ---
 
@@ -235,6 +241,7 @@ Values in brackets are 95% CIs from a within-group player-cluster bootstrap (1,0
 | `tables/s4_ladder_metrics.csv`, `tables/s4_shuffled_target_check.csv` | Leakage ladder and null test |
 | `tables/s5_groups.csv`, `tables/s5_by_group.csv`, `tables/s5_contrast.csv` | S5 groups (sizes and entropy ranges, rounded), metrics by group and the primary contrast |
 | `tables/s5_exploratory_readiness_sd.csv` | Exploratory: readiness variability by S5 group |
+| `tables/d13_*.csv` | Corrections and supplementary analyses (D13): paired skill over the 7-day mean, same-row H1, integer forecasts, S5 influence, S3 mixed models and ICC intervals, no-exclusion sensitivity |
 | `figures/*.png` | Seven figures |
 | `run_log.jsonl` | Append-only log of every run |
 
@@ -242,11 +249,34 @@ No output contains a player identifier; every analysis command ends with an auto
 
 ---
 
+## D13 corrections (17 December 2026)
+
+An internal evaluation (consistency and reproduction, sport science, statistical methods) led to the changes below. They are recorded as deviation D13 in the analysis plan. Supplementary analyses are exploratory and come from `python -m wsa.cli supplement`.
+
+- **Code error (S1):** the longest-run index now counts consecutive calendar days (Section 2 table).
+- **Number corrected:** best-model MSE range 0.90–1.13, previously 0.90–1.07 (Section 5, H3; Addendum).
+- **Wording corrected:** gains over the 7-day mean are not "within a team"; V1–V5 train on both teams (Sections 0, 5, 8).
+- **Intervals added:** paired intervals for skill over the 7-day mean (Sections 0, 5); ICC intervals (Section 4.1); random-slope mixed model (Section 4.2).
+- **H1 regraded** after a same-row comparison (Section 5), post hoc.
+- **Explanations corrected:** why the previous value is a weak baseline (H2); why the S5 low-group intervals are wide (Section 6); the V2 rung and the leak demonstration (Section 5); the gap between between- and within-player correlations (Section 4.2).
+- **Pre-specified items now reported:** the no-exclusion sensitivity (Section 2) and the secondary mixed models (Section 4.2). The gradient-boosting settings were fixed, not tuned (Section 5).
+- **Interpretation:** the questionnaire is named (McLean et al. 2010), and the reading of the near-constant stress and mood items is reframed (Sections 2, 4.2, 8).
+- **New sensitivity analyses:** integer forecasts (Section 5) and S5 influence (Section 6).
+- **Superseded output:** `gonogo.md`, check 6 still describes the direction of the 1–5 items as unclear. That report was generated before D8–D10, which document the direction; it is kept unchanged as a record of the Day-1 check.
+
+---
+
 ## References
 
 - Midoglu, C. et al. (2024). *Scientific Data*, 11, 553. https://doi.org/10.1038/s41597-024-03386-x
 - SoccerMon, Zenodo 10033832 (CC BY 4.0). https://doi.org/10.5281/zenodo.10033832
-- Saw, A. E., Main, L. C. and Gastin, P. B. (2015). Monitoring athletes through self-report: factors influencing implementation. *Journal of Sports Science & Medicine*, 14(1), 137–146. https://pmc.ncbi.nlm.nih.gov/articles/PMC4306765
+- McLean, B. D., Coutts, A. J., Kelly, V., McGuigan, M. R. and Cormack, S. J. (2010). Neuromuscular, endocrine, and perceptual fatigue responses during different length between-match microcycles in professional rugby league players. *International Journal of Sports Physiology and Performance*, 5(3), 367–383. https://doi.org/10.1123/ijspp.5.3.367
+- Saw, A. E., Main, L. C. and Gastin, P. B. (2015a). Monitoring athletes through self-report: factors influencing implementation. *Journal of Sports Science & Medicine*, 14(1), 137–146. https://pmc.ncbi.nlm.nih.gov/articles/PMC4306765
+- Saw, A. E., Main, L. C. and Gastin, P. B. (2015b). Impact of sport context and support on the use of a self-report measure for athlete monitoring. *Journal of Sports Science & Medicine*, 14(4), 732–739. https://www.jssm.org/jssm-14-732.xml-abst
+- Saw, A. E., Main, L. C. and Gastin, P. B. (2016). Monitoring the athlete training response: subjective self-reported measures trump commonly used objective measures: a systematic review. *British Journal of Sports Medicine*, 50(5), 281–291. https://bjsm.bmj.com/content/50/5/281
+- Jeffries, A. C. et al. (2020). Athlete-reported outcome measures for monitoring training responses: a systematic review of risk of bias and measurement property quality according to the COSMIN guidelines. *International Journal of Sports Physiology and Performance*, 15(9). https://doi.org/10.1123/ijspp.2020-0386
+- Thorpe, R. T. et al. (2016). Tracking morning fatigue status across in-season training weeks in elite soccer players. *International Journal of Sports Physiology and Performance*, 11(7), 947–952.
+- McQuilliam, S. J., de Keijzer, K. L., Jeffries, A. C. and Beato, M. (2025). Fitness testing and readiness practices among female football practitioners: a survey study. *International Journal of Sports Science & Coaching*. https://doi.org/10.1177/17479541251340283
 - Meade, A. W. and Craig, S. B. (2012). Identifying careless responses in survey data. *Psychological Methods*, 17(3), 437–455. https://doi.org/10.1037/a0028085
 - Curran, P. G. (2016). Methods for the detection of carelessly invalid responses in survey data. *Journal of Experimental Social Psychology*, 66, 4–19. https://doi.org/10.1016/j.jesp.2015.07.006
 - Duignan, C. et al. (2020). *Journal of Athletic Training*, 55(9), 944–953. https://pmc.ncbi.nlm.nih.gov/articles/PMC7534939
@@ -264,6 +294,6 @@ No output contains a player identifier; every analysis command ends with an auto
 
 - **Priority of the zero-load finding.** The finding in Section 3.2, that days without a session are recorded with a load of 0 so that rest cannot be distinguished from unlogged training, was documented before this project by Liu and Li (2026, *PLOS ONE* e0362663) and in the `Clement0242/athlete-data-governance` repository. This project's contribution is to account for the problem and show that missingness is associated with lapses in use rather than with load intensity.
 - **Scale direction.** Liu and Li (2026) report, citing the PmSys screenshot in the dataset paper, that a higher fatigue score means "fresher" and, citing Jarmann (2023), that a soreness score of 5 means "feeling great". Figure 2 (examined directly on 14 December 2026) confirms the direction for readiness, fatigue and sleep quality. Wiik et al. (2019, Table I), reproduced by Jarmann (2023, Table 2.1), give the anchors of all five 1–5 items. This agrees with the observation in Section 4.2 that every item correlates positively with readiness.
-- **Context for H3.** A readiness-forecasting study by the same group on the same data (Kulakou et al. 2022) reports a best MSE of ≈ 1.19. This differs from the ≈ 0.7 in the dataset paper and is closer to the 0.90–1.07 of the best model here. Because the set-ups differ, this is context only.
+- **Context for H3.** A readiness-forecasting study by the same group on the same data (Kulakou et al. 2022) reports a best MSE of ≈ 1.19. This differs from the ≈ 0.7 in the dataset paper and is closer to the 0.90–1.13 of the best model here (corrected in D13). Because the set-ups differ, this is context only.
 - **An additional study (14 December 2026).** Aikeremu et al. (2026), found during citation screening, observed restricted dispersion in the mood and stress items. This agrees in direction with Section 2 (stress and mood are the least variable items). Because that study used a different target and sample (pre-match records), the figures are not compared numerically.
 - Full comparison: [`literature_review.md`](literature_review.md).

@@ -21,7 +21,7 @@ This project takes a step back and examines the scores themselves: **what do the
 
 ## Who can use the results
 
-- **Performance analysts and coaches at clubs** can see which questionnaire items carry real information and which barely change for many players. They can see why a player should be compared with her own baseline rather than the team average, and when missing questionnaires become more frequent. When evaluating an AI product, they will also know the question to ask: "Is this model better than a simple average?"
+- **Performance analysts and coaches at clubs** can see which questionnaire items vary from day to day and which barely change for many players. They can see why a player should be compared with her own baseline rather than the team average, and when missing questionnaires become more frequent. When evaluating an AI product, they will also know the question to ask: "Is this model better than a simple average?"
 - **Sport-science researchers** get an example that quantifies long-standing concerns about the reliability of wellness questionnaires, on an open dataset and in a form anyone can reproduce.
 - **Data scientists** get a concrete case of how a model can look better than it is depending on the way it is tested.
 - **The team that built the dataset** gets feedback that may help in a future release, for instance that scale directions are documented only in screenshots and secondary sources, that the range of the stress scale is reported inconsistently, and that rest days are not recorded separately from days with nothing logged.

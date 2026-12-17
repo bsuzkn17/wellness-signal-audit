@@ -8,12 +8,12 @@ The analysis plan is pre-specified: [`analysis_plan.md`](analysis_plan.md). It s
 
 From 50 players in two teams over two seasons (17,008 report days). Details, intervals and caveats are in [`docs/results.md`](docs/results.md).
 
-- **Some questions barely move.** On stress, 31% of players give almost the same answer every day; on fatigue and soreness the figure is 2–4%. A flat item adds little to day-to-day monitoring for those players.
-- **Missing reports are mostly a compliance pattern.** Reporting is more likely after a day with logged load, but a day with no session is recorded as zero load in this app, so "rest" and "not logged" look the same (consistent with Liu and Li, 2026, [*PLOS ONE* e0362663](https://doi.org/10.1371/journal.pone.0362663)). Missing reports cluster in runs of non-use rather than after hard days (exploratory).
+- **Some questions barely move.** On stress, 31% of players give almost the same answer every day; on fatigue and soreness the figure is 2–4%. The share depends on the threshold (8% to 61% for stress). The items follow the McLean et al. (2010) wellness questionnaire, where 3 = "normal". Stress and mood are usually read as signs of how a player is doing away from training rather than of training load. For a player who always answers 3, the signal is a departure from her usual answer, not day-to-day spread.
+- **Missing reports cluster in runs of non-use (exploratory).** Reporting is more likely after a day with logged load, but a day with no session is recorded as zero load in this app, so "rest" and "not logged" look the same (consistent with Liu and Li, 2026, [*PLOS ONE* e0362663](https://doi.org/10.1371/journal.pone.0362663)). Missing reports cluster in runs of non-use rather than after hard days, which points to compliance rather than avoidance after heavy sessions.
 - **Across players and within a player are different questions.** Fatigue and soreness correlate at r = 0.86 across player averages but only r = 0.33 from day to day within a player. Associations seen across a squad should not be applied to an individual.
-- **A 7-day mean is a hard baseline to beat.** For next-day readiness, a simple 7-day mean does as well as ridge regression. Gradient boosting improves on it by 3.5–8.9% within a team, and by only 0.3% when moved to the other team.
-- **The validation scheme matters.** In these data the optimism from a random split is small, but a deliberately planted leak was invisible under a random split and clearly visible when a player was held out.
-- **Response variability and forecast skill (S5): inconclusive.** Models beat the 7-day mean mainly for players whose answers vary from day to day, but the pre-specified comparison between groups has intervals that include zero.
+- **A 7-day mean is a hard baseline to beat.** For next-day readiness, a simple 7-day mean does as well as ridge regression. Gradient boosting improves on it by 3.5–8.9% when both teams are in the training data, which is 0.03–0.07 points on the 1–10 scale. When the player is held out, the interval includes zero (3.5% [−1.5, 7.9]), and when the model is moved to the other team the gain is 0.3% [−5.5, 4.8].
+- **The validation scheme matters.** On the same test rows, gradient boosting's gain over the 7-day mean is 7.2% under a random split and 3.3% when the player is held out. A random split is optimistic, although the absolute difference is small. In an exploratory check, a deliberately planted leak was invisible under a random split and clearly visible when a player was held out.
+- **Response variability and forecast skill (S5): inconclusive.** The pre-specified comparison between groups has intervals that include zero. Descriptively, models beat the 7-day mean mainly for players whose answers vary from day to day. That pattern rests on two players, and the groups partly track how variable readiness itself is.
 
 ![Skill in readiness prediction under six validation schemes](results/real/figures/s4_ladder.png)
 
@@ -22,10 +22,11 @@ From 50 players in two teams over two seasons (17,008 report days). Details, int
 ## Status
 
 - [x] Pre-specified analysis plan, agent guardrails ([`AGENTS.md`](AGENTS.md))
-- [x] Pipeline, 34 tests, known-answer checks on synthetic data with planted effects
+- [x] Pipeline, 52 tests, known-answer checks on synthetic data with planted effects
 - [x] Day-1 Go/No-Go on the real archive (GO)
 - [x] Results on real data: [`docs/results.md`](docs/results.md), outputs in `results/real/`
 - [x] S5 (does response variability change forecast skill?): specified as deviation D7 after S1–S4 had been seen but before it was run, approved by the owner (D11) and run on the real data; the primary comparison is inconclusive ([`docs/results.md`](docs/results.md), Section 6)
+- [x] Internal evaluation and corrections, 17 December 2026: one code fix, corrected wording, paired intervals and supplementary analyses. These are recorded as deviation D13 and listed in [`docs/results.md`](docs/results.md), "D13 corrections".
 - [ ] Write-up
 
 Synthetic runs are smoke tests and are labelled as such on every figure.
@@ -50,25 +51,26 @@ SoccerMon subjective archive only (`subjective.zip`, 705.8 kB, Zenodo record 100
 
 ```bash
 pip install -e ".[dev]"
-pytest                                                      # 34 tests; about 1.5 min, up to 10 min on small machines
+pytest                                                      # 52 tests; about 2 min, up to 10 min on small machines
 
 # real data (needs network access to zenodo.org); write to a new folder to keep the committed results intact
 python -m wsa.cli download       --dest data
 python -m wsa.cli gonogo         --raw data/raw --archive data/subjective.zip --out results/repro
 python -m wsa.cli run            --raw data/raw --archive data/subjective.zip --out results/repro
 python -m wsa.cli s2-exploratory --raw data/raw --archive data/subjective.zip --out results/repro
-python -m wsa.cli s5             --raw data/raw --archive data/subjective.zip --out results/repro --approved
+python -m wsa.cli s5             --raw data/raw --archive data/subjective.zip --out results/repro --approved  # slowest step, up to ~15 min
+python -m wsa.cli supplement     --raw data/raw --archive data/subjective.zip --out results/repro  # D13 tables
 
 # synthetic smoke test (planted effects, not findings)
 python -m wsa.cli synth --out data/synthetic
 python -m wsa.cli run   --raw data/synthetic --out results/synthetic --synthetic
 ```
 
-Or with make (default output folder `results/repro`): `make test`, `make all` (download, Go/No-Go, all analyses including S5), `make synthetic`, `make check` (pre-publication check of the committed results).
+Or with make (default output folder `results/repro`): `make test`, `make all` (download, Go/No-Go, all analyses including S5 and the D13 supplement), `make synthetic`, `make check` (pre-publication check of the committed results; it needs a git checkout, because it lists tracked files with `git ls-files`).
 
 Tested with Python 3.13, numpy 2.5, pandas 3.0, scikit-learn 1.9, statsmodels 0.15 and matplotlib 3.11.
 
-The analysis commands (`run`, `s2-exploratory`, `s5`) append the commit, data MD5, seed and metrics to `<output folder>/run_log.jsonl` and scan their output folder for player identifiers before reporting success; `gonogo` writes its own report.
+The analysis commands (`run`, `s2-exploratory`, `s5`, `supplement`) append the commit, data MD5, seed and metrics to `<output folder>/run_log.jsonl` and scan their output folder for player identifiers before reporting success; `gonogo` writes its own report.
 
 Note on the committed log: `results/real/run_log.jsonl` is append-only. Its first ten entries (11 December 2026) record the commit hash `dc51695-dirty` from the project's earlier local development history, which is not public, and keep their original Turkish labels; nothing in this repository can verify them. All outputs were later regenerated in this repository, with numerical results identical to those entries; the latest entries record commit `d48b432`. Earlier entries from 14 December 2026 marked `-dirty` were written while output files under `results/` were uncommitted; the dirty check now ignores `results/`. The archive can be checked against the MD5 in `src/wsa/config.py`.
 
