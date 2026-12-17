@@ -209,6 +209,7 @@ def key_findings_line_offset(readme_text: str) -> int:
 def readme_numbers_missing(readme_text: str, results_text: str) -> list[str]:
     """Numbers in the README '## Key findings' section that do not appear in results.md as whole, signed numbers."""
     section = re.sub(r"<!--.*?-->", "", key_findings_section(readme_text) or "", flags=re.S)
+    results_text = re.sub(r"<!--.*?-->", "", results_text, flags=re.S)
     missing: list[str] = []
     for tok in NUMBER_RE.findall(section):
         if re.fullmatch(r"\d", tok):
@@ -227,27 +228,57 @@ def check_readme_numbers():
     return not missing, "all key-finding numbers appear in results.md" if not missing else f"not in results.md: {missing}"
 
 
-def check_keyed_readme():
-    """Every number in the README key findings is keyed to a committed result (or exempt with a reason)."""
-    from wsa.keyed import README_ALLOWLIST, check_text
+def results_key_findings_section(results_text: str) -> str | None:
+    """Body of the results.md '## 0. Key findings' section, or None if the heading is absent."""
+    m = re.search(r"^## 0\. Key findings[^\n]*\n(.*?)(?=^## |\Z)", results_text, re.S | re.M)
+    return m.group(1) if m else None
+
+
+def results_key_findings_line_offset(results_text: str) -> int:
+    """Number of results.md lines before the first line of the '## 0. Key findings' body (0 if absent)."""
+    m = re.search(r"^## 0\. Key findings[^\n]*\n(.*?)(?=^## |\Z)", results_text, re.S | re.M)
+    return results_text.count("\n", 0, m.start(1)) if m else 0
+
+
+def _keyed_section_check(section: str, line_offset: int, allowlist: dict[str, str], doc: str):
+    """Shared body of the keyed-number checks: every number in `section` is keyed or exempt with a reason."""
+    from wsa.keyed import check_text
     from wsa.registry import build_registry
 
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    section = key_findings_section(readme)
-    if section is None:
-        return False, "README has no '## Key findings' section"
-    report = check_text(section, build_registry(ROOT / "results/real"), README_ALLOWLIST,
-                        line_offset=key_findings_line_offset(readme))
+    report = check_text(section, build_registry(ROOT / "results/real"), allowlist, line_offset=line_offset)
     if report.ok:
         detail = f"{report.verified} keyed numbers verified, {len(report.ignored)} exempt with reason"
         if report.ignored:
             detail += ": " + "; ".join(f"{i.token} ({i.reason})" for i in report.ignored)
         return True, detail
     problems = ([f"mismatch: {m}" for m in report.mismatches] + [f"unknown key: {k}" for k in report.unknown_keys]
-                + [f"unkeyed number {t} (README line {n})" for t, n in zip(report.unkeyed, report.unkeyed_lines)]
+                + [f"unkeyed number {t} ({doc} line {n})" for t, n in zip(report.unkeyed, report.unkeyed_lines)]
                 + [f"annotation error: {e}" for e in report.errors])
     hint = "key it as NUMBER<!--v:KEY:FORMAT--> or exempt it with <!--v-ignore: reason--> (AGENTS.md rule 15)"
     return False, "; ".join(problems) + "\n    " + hint
+
+
+def check_keyed_readme():
+    """Every number in the README key findings is keyed to a committed result (or exempt with a reason)."""
+    from wsa.keyed import README_ALLOWLIST
+
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    section = key_findings_section(readme)
+    if section is None:
+        return False, "README has no '## Key findings' section"
+    return _keyed_section_check(section, key_findings_line_offset(readme), README_ALLOWLIST, "README")
+
+
+def check_keyed_results():
+    """Every number in results.md section 0 is keyed to a committed result (or exempt with a reason)."""
+    from wsa.keyed import RESULTS_KEY_FINDINGS_ALLOWLIST
+
+    results = (ROOT / "docs/results.md").read_text(encoding="utf-8")
+    section = results_key_findings_section(results)
+    if section is None:
+        return False, "results.md has no '## 0. Key findings' section"
+    return _keyed_section_check(section, results_key_findings_line_offset(results),
+                                RESULTS_KEY_FINDINGS_ALLOWLIST, "results.md")
 
 
 def check_tests():
@@ -266,7 +297,8 @@ def main() -> int:
               ("Required files", lambda: check_required_files(files)),
               ("Numbers in results.md", check_numbers),
               ("Numbers in README key findings", check_readme_numbers),
-              ("Keyed numbers in README key findings", check_keyed_readme)]
+              ("Keyed numbers in README key findings", check_keyed_readme),
+              ("Keyed numbers in results.md key findings", check_keyed_results)]
     if not args.no_tests:
         checks.append(("Tests", check_tests))
     ok_all = True
