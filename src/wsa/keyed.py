@@ -242,17 +242,14 @@ def check_text(
                 f"write it with %")
             continue
         try:
+            expected = format_value(registry[k.key], k.spec)
             ok = matches(k.token, registry[k.key], k.spec)
-        except ValueError as exc:
+        except (ValueError, OverflowError) as exc:
             errors.append(f"{k.key} (line {k.line + line_offset}): {exc}")
             continue
         if ok:
             verified += 1
         else:
-            try:
-                expected = format_value(registry[k.key], k.spec)
-            except ValueError:  # pragma: no cover - matches() succeeded above
-                expected = "?"
             mismatches.append(
                 f"{k.key} (line {k.line + line_offset}): text has {k.token!r}, "
                 f"registry gives {expected!r} for spec {k.spec!r}"

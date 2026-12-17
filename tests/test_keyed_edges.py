@@ -1,0 +1,26 @@
+"""Edge behaviour of the keyed check (A1/A2)."""
+
+from wsa.keyed import check_text, format_value, matches
+
+
+def test_check_text_inf_and_nan_with_integer_format_go_to_errors():
+    for bad in (float("inf"), float("nan")):
+        rep = check_text("5<!--v:a:d-->", {"a": bad}, {})
+        assert rep.ok is False
+        assert len(rep.errors) == 1
+
+
+def test_negative_zero_formats_with_sign():
+    assert format_value(-0.0, ".2f") == "-0.00"
+    assert matches("\u22120.00", -0.0, ".2f") is True
+    assert matches("0.00", -0.0, ".2f") is False
+
+
+def test_ascii_hyphen_range_leaves_start_unkeyed():
+    assert check_text("3-5<!--v-ignore: r-->", {}, {}).unkeyed == ["3"]
+
+
+def test_en_dash_range_ignored_whole():
+    rep = check_text("3\u20135<!--v-ignore: r-->", {}, {})
+    assert rep.ok
+    assert rep.ignored[0].token == "3\u20135"
