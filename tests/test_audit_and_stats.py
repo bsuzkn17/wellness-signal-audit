@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import json
+
 import numpy as np
 import pandas as pd
 
 from wsa import audit, decompose, missingness
+from wsa.privacy import ID_PATTERN
 
 
 def test_active_grid_is_contiguous(grid):
@@ -33,6 +36,7 @@ def test_item_metrics_ranges(grid):
 def test_summary_has_no_player_ids(grid):
     s = audit.summarize(audit.item_metrics(grid), audit.day_patterns(grid))
     assert "Team" not in str({k: v for k, v in s.items() if k != "items"})
+    assert not ID_PATTERN.search(json.dumps(s, default=str))
     assert s["players_eligible"] <= s["players_total"]
 
 
