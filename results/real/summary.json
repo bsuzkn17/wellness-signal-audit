@@ -18,7 +18,7 @@
         "median_scale_used": 0.8,
         "out_of_range_total": 0,
         "non_integer_total": 0,
-        "median_longest_run": 19.0
+        "median_longest_run": 13.0
       },
       "mood": {
         "players": 49,
@@ -33,7 +33,7 @@
         "median_scale_used": 0.8,
         "out_of_range_total": 0,
         "non_integer_total": 0,
-        "median_longest_run": 37.0
+        "median_longest_run": 24.0
       },
       "readiness": {
         "players": 49,
@@ -44,7 +44,7 @@
         "median_scale_used": 0.8,
         "out_of_range_total": 0,
         "non_integer_total": 0,
-        "median_longest_run": 9.0
+        "median_longest_run": 7.0
       },
       "sleep_duration": {
         "players": 49,
@@ -70,7 +70,7 @@
         "median_scale_used": 0.8,
         "out_of_range_total": 0,
         "non_integer_total": 0,
-        "median_longest_run": 19.0
+        "median_longest_run": 11.0
       },
       "soreness": {
         "players": 49,
@@ -85,7 +85,7 @@
         "median_scale_used": 0.8,
         "out_of_range_total": 0,
         "non_integer_total": 0,
-        "median_longest_run": 18.0
+        "median_longest_run": 12.0
       },
       "stress": {
         "players": 49,
@@ -100,7 +100,7 @@
         "median_scale_used": 0.6,
         "out_of_range_total": 0,
         "non_integer_total": 0,
-        "median_longest_run": 50.0
+        "median_longest_run": 20.0
       }
     },
     "median_straight_share": 0.2248062015503876,
@@ -148,10 +148,10 @@
     "glmm_sensitivity": {
       "n_player_days": 25003,
       "n_players": 50,
-      "coef_load_within": 0.2494827273641438,
+      "coef_load_within": 0.24948272721918419,
       "approx_ci95": [
-        0.2385701510573181,
-        0.2603953036709695
+        0.23857015120895822,
+        0.2603953032294101
       ],
       "method": "BinomialBayesMixedGLM.fit_vb (approximate)"
     }
