@@ -84,6 +84,10 @@ def fit_glmm(table: pd.DataFrame, seed: int = 0) -> dict:
     player mean of the load (Mundlak 1978) separates the between-player association, so the
     within-player coefficient keeps the same meaning as in the primary model. Fitted with statsmodels'
     variational Bayes GLMM; the result is an approximate posterior mean and SD.
+
+    ``seed`` sets the variational-Bayes starting values, so the same table and seed give the same
+    estimate. statsmodels >= 0.15 receives it as ``rng``; on 0.14 it seeds numpy's global RNG for the
+    call and the previous global state is restored afterwards (see ``_fit_vb_seeded``).
     """
     from statsmodels.genmod.bayes_mixed_glm import BinomialBayesMixedGLM
 
