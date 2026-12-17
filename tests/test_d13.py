@@ -11,3 +11,58 @@ def test_longest_run_edge_cases():
     assert _longest_run(pd.Series([np.nan, np.nan])) == 0
     assert _longest_run(pd.Series([np.nan, 4, np.nan])) == 1
     assert _longest_run(pd.Series([1, 2, 1])) == 1
+
+
+# ---- Task 3: S4 supplementary metrics ----
+import pytest
+from wsa import features, ladder, privacy, supplement
+
+
+@pytest.fixture(scope="module")
+def preds_with_date(grid, daily_load):
+    table = features.build(grid, daily_load)
+    return table, ladder.run_predictions(table, exploratory=False, keep_date=True)
+
+
+def test_run_predictions_default_columns_unchanged(preds_with_date):
+    table, with_date = preds_with_date
+    assert "date" in with_date.columns
+    assert "date" not in ladder.run_predictions(table, exploratory=False).columns
+
+
+def test_paired_skill_matches_point_and_brackets_ci(preds_with_date):
+    out = supplement.paired_skill(preds_with_date[1], n_boot=50)
+    assert len(out) > 0 and "player" not in out.columns
+    privacy.check_frame(out)
+    for r in out.itertuples():
+        assert r.skill == pytest.approx(1 - r.mae_method / r.mae_ref, abs=1e-12)
+        assert r.mae_gain_points == pytest.approx(r.mae_ref - r.mae_method, abs=1e-12)
+        assert r.skill_ci_lo <= r.skill <= r.skill_ci_hi
+
+
+def test_same_row_comparison_uses_shared_rows(preds_with_date):
+    preds = preds_with_date[1]
+    out = supplement.same_row_comparison(preds, n_boot=50)
+    privacy.check_frame(out)
+    assert "player" not in out.columns
+    assert len(out) > 0
+    sizes = preds.groupby("scheme").size()
+    for r in out.itertuples():
+        assert 0 < r.n_shared <= min(sizes[r.base], sizes[r.scheme])
+        assert r.delta_mae == pytest.approx(r.mae_other - r.mae_base, abs=1e-12)
+        assert r.delta_ci_lo <= r.delta_mae <= r.delta_ci_hi
+
+
+def test_integer_forecasts_rates_in_range(preds_with_date):
+    out = supplement.integer_forecasts(preds_with_date[1])
+    privacy.check_frame(out)
+    assert len(out) > 0
+    for r in out.itertuples():
+        assert 0 <= r.exact_rate <= r.within1_rate <= 1
+    # persistence is an integer except on fallback rows (no last observation -> player mean), so test on true-integer rows
+    preds = preds_with_date[1]
+    int_rows = preds[np.isclose(preds["B2_persistence"], preds["B2_persistence"].round())]
+    b2 = supplement.integer_forecasts(int_rows).query("method == 'B2_persistence'")
+    assert len(b2) > 0
+    for r in b2.itertuples():
+        assert r.mae_rounded == pytest.approx(r.mae, abs=1e-12)

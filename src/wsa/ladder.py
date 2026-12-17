@@ -17,7 +17,9 @@ SCHEME_LABELS = {
 }
 
 
-def run_predictions(table: pd.DataFrame, seed: int = config.SEED, exploratory: bool = True) -> pd.DataFrame:
+def run_predictions(
+    table: pd.DataFrame, seed: int = config.SEED, exploratory: bool = True, *, keep_date: bool = False
+) -> pd.DataFrame:
     cols = features.feature_columns()
     pieces = []
     for scheme, folds in splits.all_schemes(table, seed).items():
@@ -37,6 +39,8 @@ def run_predictions(table: pd.DataFrame, seed: int = config.SEED, exploratory: b
             frame["fold"] = fold.name
             frame["player"] = test["player"].to_numpy()
             frame["y"] = test["y"].to_numpy()
+            if keep_date:
+                frame["date"] = test["date"].to_numpy()
             pieces.append(frame)
     return pd.concat(pieces, ignore_index=True)
 
