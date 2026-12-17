@@ -59,6 +59,13 @@ def test_format_and_match():
     assert matches("0.86", 0.8564, ".2f") and not matches("0.86", 0.3342, ".2f")
     assert not matches("1.5", -0.0147, ".1%")          # sign matters
     assert matches("17,008", 17008, ",d")
+    assert matches("-17,008", -17008, ",d") and not matches("17008", 17008, ",d")
+
+
+def test_check_text_does_not_mutate_registry():
+    reg = {"a": 0.1}
+    check_text("1<!--v:a:d-->", reg, {})
+    assert reg == {"a": 0.1}
 
 
 def test_integer_format_rejects_non_integer():
