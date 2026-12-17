@@ -278,8 +278,9 @@ RESULTS_SAME_VALUE_PAIRS = (
 )
 
 
-PAIR_FIX_SUFFIX = ("; if the values now differ, key both numbers separately and remove the pair "
-                   "from RESULTS_SAME_VALUE_PAIRS in scripts/prepublish_check.py")
+PAIR_FIX_SUFFIX = (" (the two values now differ: key both numbers separately and remove the pair "
+                   "from RESULTS_SAME_VALUE_PAIRS in scripts/prepublish_check.py)")
+PAIR_MISSING_SUFFIX = " (update or remove the pair in RESULTS_SAME_VALUE_PAIRS in scripts/prepublish_check.py)"
 
 
 def same_value_pair_problems(registry, pairs) -> list[str]:
@@ -290,7 +291,7 @@ def same_value_pair_problems(registry, pairs) -> list[str]:
     for k1, k2, spec, sentence in pairs:
         missing = [k for k in (k1, k2) if k not in registry]
         if missing:
-            problems += [f"same-value pair: {k} missing from registry{PAIR_FIX_SUFFIX}" for k in missing]
+            problems += [f"same-value pair: {k} missing from registry{PAIR_MISSING_SUFFIX}" for k in missing]
             continue
         v1, v2 = format_value(registry[k1], spec), format_value(registry[k2], spec)
         if v1 != v2:

@@ -17,8 +17,9 @@ _spec.loader.exec_module(ppc)
 
 V4 = "derived.s5.v4.hgb.contrast_low_minus_high"
 V5 = "derived.s5.v5.hgb.contrast_low_minus_high"
-SUFFIX = ("; if the values now differ, key both numbers separately and remove the pair "
-          "from RESULTS_SAME_VALUE_PAIRS in scripts/prepublish_check.py")
+SUFFIX = (" (the two values now differ: key both numbers separately and remove the pair "
+          "from RESULTS_SAME_VALUE_PAIRS in scripts/prepublish_check.py)")
+MISSING_SUFFIX = " (update or remove the pair in RESULTS_SAME_VALUE_PAIRS in scripts/prepublish_check.py)"
 
 
 def test_same_value_pair_ok_on_real_registry():
@@ -37,8 +38,16 @@ def test_same_value_pair_detects_divergence():
 def test_same_value_pair_missing_key_fails():
     reg = dict(build_registry(RES))
     del reg[V5]
-    assert ppc.same_value_pair_problems(reg, ppc.RESULTS_SAME_VALUE_PAIRS) == [
-        f"same-value pair: {V5} missing from registry{SUFFIX}"]
+    problems = ppc.same_value_pair_problems(reg, ppc.RESULTS_SAME_VALUE_PAIRS)
+    assert problems == [f"same-value pair: {V5} missing from registry{MISSING_SUFFIX}"]
+    assert "now differ" not in problems[0]
+
+
+def test_pair_suffixes_contain_no_semicolon():
+    assert ";" not in ppc.PAIR_FIX_SUFFIX
+    assert ";" not in ppc.PAIR_MISSING_SUFFIX
+    assert ppc.PAIR_FIX_SUFFIX == SUFFIX
+    assert ppc.PAIR_MISSING_SUFFIX == MISSING_SUFFIX
 
 
 def test_same_value_pair_label_is_number_free():
