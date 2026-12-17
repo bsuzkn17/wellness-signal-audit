@@ -5,6 +5,8 @@ from __future__ import annotations
 import pandas as pd
 import pytest
 
+import wsa.config
+import wsa.io
 from wsa import cli, features, ladder, s5
 from wsa.privacy import check_output_dir
 
@@ -42,8 +44,6 @@ def test_stratified_metrics_shape_and_no_ids(grid, daily_load, groups):
 
 
 def test_real_run_requires_approval(synth_dir, tmp_path, monkeypatch):
-    import wsa.config
-    import wsa.io
 
     root, _ = synth_dir
     fake = tmp_path / "subjective.zip"
