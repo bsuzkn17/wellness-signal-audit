@@ -184,6 +184,29 @@ def check_numbers():
     return not problems, f"{n} numbers match the result tables" if not problems else "; ".join(problems)
 
 
+NUMBER_RE = re.compile(r"\d+(?:[.,]\d+)*(?:\u2013\d+(?:\.\d+)?)?%?")
+
+
+def readme_numbers_missing(readme_text: str, results_text: str) -> list[str]:
+    """Numbers in the README '## Key findings' section that do not appear verbatim in results.md."""
+    m = re.search(r"^## Key findings[^\n]*\n(.*?)(?=^## |\Z)", readme_text, re.S | re.M)
+    section = m.group(1) if m else ""
+    missing: list[str] = []
+    for tok in NUMBER_RE.findall(section):
+        if re.fullmatch(r"\d", tok):
+            continue
+        if tok not in results_text and tok not in missing:
+            missing.append(tok)
+    return missing
+
+
+def check_readme_numbers():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    results = (ROOT / "docs/results.md").read_text(encoding="utf-8")
+    missing = readme_numbers_missing(readme, results)
+    return not missing, "all key-finding numbers appear in results.md" if not missing else f"not in results.md: {missing}"
+
+
 def check_tests():
     r = subprocess.run([sys.executable, "-m", "pytest", "-q"], cwd=ROOT, capture_output=True, text=True)
     last = (r.stdout.strip().splitlines() or ["?"])[-1]
@@ -198,7 +221,8 @@ def main() -> int:
     checks = [("No data in repository", lambda: check_no_data(files)),
               ("Privacy scan", lambda: check_privacy(files)),
               ("Required files", lambda: check_required_files(files)),
-              ("Numbers in results.md", check_numbers)]
+              ("Numbers in results.md", check_numbers),
+              ("Numbers in README key findings", check_readme_numbers)]
     if not args.no_tests:
         checks.append(("Tests", check_tests))
     ok_all = True

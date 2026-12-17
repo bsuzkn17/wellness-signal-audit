@@ -148,3 +148,28 @@ def test_supplement_refuses_wrong_md5(synth_dir, tmp_path):
     fake.write_bytes(b"not the archive")
     with pytest.raises(SystemExit, match="MD5"):
         cli.main(["supplement", "--raw", str(root), "--out", str(tmp_path / "o"), "--archive", str(fake)])
+
+
+# ---- Task 6: pre-publication README number guard ----
+import importlib.util
+from pathlib import Path
+
+_spec = importlib.util.spec_from_file_location(
+    "prepublish_check", Path(__file__).resolve().parents[1] / "scripts" / "prepublish_check.py")
+prepublish_check = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(prepublish_check)
+
+
+def test_readme_numbers_all_present():
+    readme = "## Key findings\n- 31% and 0.86\n## Status\n- 99%"
+    assert prepublish_check.readme_numbers_missing(readme, "…31%…0.86…") == []
+
+
+def test_readme_numbers_missing_reported():
+    assert prepublish_check.readme_numbers_missing("## Key findings\n- 42%\n", "nothing") == ["42%"]
+
+
+def test_readme_numbers_range_and_single_digit():
+    readme = "## Key findings\n- 3.5–8.9% over 5 players\n"
+    assert prepublish_check.readme_numbers_missing(readme, "3.5–8.9%") == []
+    assert prepublish_check.readme_numbers_missing(readme, "x") == ["3.5–8.9%"]
